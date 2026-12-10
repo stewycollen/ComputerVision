@@ -42,6 +42,13 @@ def student_page(request):
     return render(request, "student_portal.html", _student_context(auth))
 
 
+def face_attendance_page(request):
+    auth = get_auth(request)
+    if not auth or auth.get("role") != "student":
+        return redirect("/login")
+    return render(request, "face_attendance.html", _student_context(auth))
+
+
 def admin_page(request):
     auth = get_auth(request)
     if not auth or auth.get("role") != "admin":

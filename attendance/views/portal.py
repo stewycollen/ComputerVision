@@ -266,6 +266,7 @@ def recognize_for_me(request):
             "confidence": round(float(best_score), 4),
             "attendance_marked": created,
             "attendance_id": record.id,
+            "timestamp": record.timestamp.isoformat(),
         }
     )
 

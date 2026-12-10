@@ -6,7 +6,7 @@
   <title>Student Portal - CQUPT Attendance</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="/static/css/styles.css?v=20261209b" rel="stylesheet">
+  <link href="/static/css/styles.css?v=20261209i" rel="stylesheet">
 </head>
 <body class="portal-body">
   <nav class="navbar navbar-expand-lg portal-nav sticky-top">
@@ -17,9 +17,9 @@
           <span class="d-block fw-bold brand-title">Student Portal</span>
         </span>
       </a>
-      <div class="ms-auto d-flex align-items-center gap-3">
+      <div class="ms-auto d-flex align-items-center gap-2 gap-md-3">
         <div class="d-none d-md-block text-end">
-          <div class="fw-semibold small" id="navStudentName">{{ user.full_name }}</div>
+          <div class="fw-semibold small">{{ user.full_name }}</div>
           <div class="text-muted" style="font-size:0.75rem;">Student ID: {{ user.student_id }}</div>
         </div>
         <div class="avatar-circle">{{ avatar_letter }}</div>
@@ -29,49 +29,87 @@
   </nav>
 
   <main class="container-fluid px-4 py-4">
-    <!-- Welcome banner -->
-    <div class="welcome-banner mb-4">
-      <div class="row align-items-center">
-        <div class="col-md-8">
-          <p class="mb-1 text-white-75">Chongqing University of Posts and Telecommunications</p>
-          <h1 class="fw-bold mb-2">Welcome, {{ user.full_name }}</h1>
-          <p class="mb-0 text-white-75">Manage your courses and mark your attendance using face recognition.</p>
+    <!-- Hero -->
+    <section class="portal-hero mb-4">
+      <div class="portal-orb one"></div>
+      <div class="portal-orb two"></div>
+      <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-7">
+          <span class="portal-eyebrow">Chongqing University of Posts and Telecommunications</span>
+          <h1 class="portal-hero-title">Welcome <span>{{ user.full_name }}</span></h1>
+          <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+            <a href="/face-attendance" class="portal-cta">
+              <span class="portal-cta-icon"><i class="bi bi-person-bounding-box"></i></span>
+              <span class="text-start">
+                <span class="d-block fw-bold">Face Attendance</span>
+                <small>Check in with your face in seconds</small>
+              </span>
+            </a>
+          </div>
         </div>
-        <div class="col-md-4 text-md-end mt-3 mt-md-0">
-          <div class="welcome-date">
-            <i class="bi bi-calendar3 me-2"></i><span id="todayDate"></span>
+        <div class="col-lg-5">
+          <div class="portal-hero-panel">
+            <div class="portal-hero-panel-top"><span class="live-dot"></span> Live campus time</div>
+            <div class="portal-clock" id="portalClock">--:--:--</div>
+            <div class="portal-date" id="todayDate"></div>
+            <div class="portal-face-status" id="heroFaceStatus"><i class="bi bi-shield-check"></i> Checking face profile...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Snapshot stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="portal-stat">
+          <div class="portal-stat-icon blue"><i class="bi bi-journal-bookmark-fill"></i></div>
+          <div>
+            <div class="portal-stat-label">Enrolled courses</div>
+            <div class="portal-stat-value" id="courseCount">0</div>
+            <div class="portal-stat-note">this semester</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="portal-stat">
+          <div class="portal-stat-icon green"><i class="bi bi-check2-circle"></i></div>
+          <div>
+            <div class="portal-stat-label">Total check-ins</div>
+            <div class="portal-stat-value" id="attendanceCount">0</div>
+            <div class="portal-stat-note">recorded automatically</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="portal-stat">
+          <div class="portal-stat-icon amber"><i class="bi bi-calendar2-week"></i></div>
+          <div>
+            <div class="portal-stat-label">Present this month</div>
+            <div class="portal-stat-value" id="presentMonth">0</div>
+            <div class="portal-stat-note">sessions attended</div>
           </div>
         </div>
       </div>
     </div>
 
     <div class="row g-4">
-      <!-- Left: Courses & Attendance history -->
-      <div class="col-lg-4">
-        <div class="card soft-card mb-4">
-          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-            <div class="d-flex justify-content-between align-items-center">
-              <h5 class="fw-bold mb-0"><i class="bi bi-journal-bookmark-fill text-primary me-2"></i>My Courses</h5>
-              <span class="badge bg-primary-subtle text-primary" id="courseCount">0</span>
+      <!-- Left: history + courses -->
+      <div class="col-lg-7">
+        <div class="card soft-card portal-card mb-4" id="attendance-history">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="section-icon"><i class="bi bi-clock-history"></i></span>
+                <div>
+                  <h5 class="fw-bold mb-0">My Attendance</h5>
+                  <div class="text-muted small">Exact date and time are captured automatically.</div>
+                </div>
+              </div>
+              <span class="badge bg-primary-subtle text-primary" id="historyCount">0</span>
             </div>
-            <p class="text-muted small mb-0 mt-1">Courses assigned to you by the administrator.</p>
-          </div>
-          <div class="card-body px-4 pb-4">
-            <div id="coursesList" class="course-list">
-              <div class="text-muted small">Loading courses...</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card soft-card">
-          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-            <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>My Attendance History</h5>
-            <p class="text-muted small mb-0 mt-1">Your recent attendance records.</p>
-          </div>
-          <div class="card-body px-4 pb-4">
-            <div class="table-responsive" style="max-height: 320px; overflow:auto;">
-              <table class="table table-sm align-middle mb-0">
-                <thead><tr><th>Date</th><th>Course</th><th>Status</th></tr></thead>
+            <div class="table-responsive portal-table-wrap">
+              <table class="table align-middle mb-0 portal-table">
+                <thead><tr><th>Date &amp; Time</th><th>Course</th><th>Status</th></tr></thead>
                 <tbody id="historyBody">
                   <tr><td colspan="3" class="text-muted small">Loading...</td></tr>
                 </tbody>
@@ -79,87 +117,45 @@
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Right: Face attendance -->
-      <div class="col-lg-8">
-        <div class="card soft-card mb-4">
-          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-              <div>
-                <h5 class="fw-bold mb-1"><i class="bi bi-person-bounding-box text-primary me-2"></i>Face Enrollment</h5>
-                <p class="text-muted small mb-0">Upload a clear face photo so the system can recognize you. At least 1 photo is required.</p>
-              </div>
-              <span id="faceStatusBadge" class="badge bg-secondary">Checking...</span>
-            </div>
-          </div>
-          <div class="card-body px-4 pb-4">
-            <form id="faceUploadForm" class="row g-2 align-items-end">
-              <div class="col-md-8">
-                <label class="form-label fw-semibold">Face photo (JPEG/PNG)</label>
-                <input type="file" class="form-control" id="faceFile" accept="image/jpeg,image/png" required>
-              </div>
-              <div class="col-md-4">
-                <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-upload me-1"></i>Upload Face</button>
-              </div>
-            </form>
-            <div id="faceUploadMsg" class="small mt-2 text-muted"></div>
-          </div>
-        </div>
-
-        <div class="card soft-card">
-          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-              <div>
-                <h5 class="fw-bold mb-1"><i class="bi bi-camera-video-fill text-primary me-2"></i>Face Attendance</h5>
-                <p class="text-muted small mb-0">Select a course session, start the camera, and capture your face to mark attendance.</p>
-              </div>
-              <span id="camStatus" class="badge bg-secondary">Camera off</span>
-            </div>
-          </div>
-          <div class="card-body px-4 pb-4">
-            <div class="row g-3 mb-3">
-              <div class="col-md-8">
-                <label class="form-label fw-semibold">Select course session</label>
-                <select class="form-select form-select-lg" id="sessionSelect">
-                  <option value="">Loading sessions...</option>
-                </select>
-                <div class="form-text">Only sessions for your enrolled courses are shown.</div>
-              </div>
-              <div class="col-md-4 d-flex align-items-end">
-                <div class="w-100 p-3 rounded-3 bg-light border">
-                  <div class="small text-muted">Logged in as</div>
-                  <div class="fw-semibold">{{ user.full_name }}</div>
-                  <div class="small text-muted">{{ user.student_id }}</div>
+        <div class="card soft-card portal-card">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="section-icon"><i class="bi bi-journal-bookmark-fill"></i></span>
+                <div>
+                  <h5 class="fw-bold mb-0">My Courses</h5>
+                  <div class="text-muted small">Assigned to you by the administrator.</div>
                 </div>
               </div>
             </div>
+            <div id="coursesList" class="course-list">
+              <div class="text-muted small">Loading courses...</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-            <div class="camera-shell mb-3">
-              <video id="video" autoplay playsinline muted></video>
-              <canvas id="overlay"></canvas>
-              <div class="camera-placeholder" id="cameraPlaceholder">
-                <i class="bi bi-camera-video"></i>
-                <p class="mb-0">Camera is off</p>
-                <small>Click "Start Camera" to begin</small>
+      <!-- Right: face enrollment -->
+      <div class="col-lg-5">
+        <div class="card soft-card portal-card">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="section-icon"><i class="bi bi-person-vcard"></i></span>
+                <div>
+                  <h5 class="fw-bold mb-0">Face Enrollment</h5>
+                  <div class="text-muted small">A clear face photo enables recognition.</div>
+                </div>
               </div>
+              <span id="faceStatusBadge" class="badge bg-secondary">Checking...</span>
             </div>
-            <canvas id="capture-canvas" class="d-none"></canvas>
-
-            <div class="d-flex flex-wrap gap-2 mb-3">
-              <button class="btn btn-primary btn-lg" id="btnStart" onclick="startCamera()"><i class="bi bi-camera-video me-2"></i>Start Camera</button>
-              <button class="btn btn-outline-secondary btn-lg" id="btnStop" onclick="stopCamera()" disabled><i class="bi bi-stop-circle me-2"></i>Stop</button>
-              <button class="btn btn-success btn-lg" id="btnCapture" onclick="captureAndRecognize()" disabled><i class="bi bi-scan-face me-2"></i>Mark My Attendance</button>
-              <label class="btn btn-outline-primary btn-lg mb-0" title="No camera? Upload a photo instead">
-                <i class="bi bi-image me-2"></i>Use Photo
-                <input type="file" id="photoInput" accept="image/*" class="d-none" onchange="recognizeFromPhoto(this)">
-              </label>
-            </div>
-
-            <div id="resultArea" class="result-area d-none">
-              <div id="resultCard" class="result-card"></div>
-            </div>
-            <div id="liveMsg" class="text-muted small mt-2"></div>
+            <form id="faceUploadForm">
+              <label class="form-label fw-semibold small" for="faceFile">Face photo (JPEG or PNG)</label>
+              <input type="file" class="form-control mb-2" id="faceFile" accept="image/jpeg,image/png" required>
+              <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-upload me-1"></i>Upload Face Photo</button>
+            </form>
+            <div id="faceUploadMsg" class="small mt-2 text-muted"></div>
           </div>
         </div>
       </div>
@@ -167,13 +163,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="/static/js/camera.js"></script>
   <script>
-    const CURRENT_STUDENT_ID = "{{ user.student_id }}";
-    const CURRENT_STUDENT_NAME = "{{ user.full_name }}";
-
-    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-
     async function api(path, options = {}) {
       const res = await fetch(path, { headers: { 'Accept': 'application/json', ...(options.headers || {}) }, ...options });
       const ct = res.headers.get('content-type') || '';
@@ -184,9 +174,25 @@
 
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+    function fmtDateTime(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleString(undefined, {
+        year: 'numeric', month: 'short', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+      });
+    }
+
     async function logout() {
       await fetch('/auth/logout', { method: 'POST' });
       window.location.href = '/login';
+    }
+
+    function tickClock() {
+      const now = new Date();
+      document.getElementById('portalClock').textContent = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('todayDate').textContent = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     }
 
     async function loadCourses() {
@@ -198,9 +204,10 @@
           container.innerHTML = '<div class="empty-state-sm"><i class="bi bi-journal-x"></i><p class="mb-0">No courses assigned yet.</p><small class="text-muted">Please contact the administrator.</small></div>';
           return;
         }
-        container.innerHTML = courses.map(c => `
+        const tints = ['blue', 'green', 'violet', 'amber'];
+        container.innerHTML = courses.map((c, i) => `
           <div class="course-item">
-            <div class="course-icon"><i class="bi bi-book"></i></div>
+            <div class="course-icon tint-${tints[i % tints.length]}"><i class="bi bi-book"></i></div>
             <div>
               <div class="fw-semibold">${esc(c.course_name)}</div>
               <div class="text-muted small">${esc(c.course_code)}</div>
@@ -212,36 +219,27 @@
       }
     }
 
-    async function loadSessions() {
-      const sel = document.getElementById('sessionSelect');
-      try {
-        const sessions = await api('/portal/sessions');
-        if (!sessions.length) {
-          sel.innerHTML = '<option value="">No sessions available (no enrolled courses or no sessions created)</option>';
-          return;
-        }
-        sel.innerHTML = '<option value="">-- Select a session --</option>' + sessions.map(s => {
-          const label = `${s.course_code} - ${s.course_name} | ${s.session_date} (Session #${s.id}) ${s.status === 'closed' ? '[CLOSED]' : ''}`;
-          return `<option value="${s.id}" ${s.status === 'closed' ? 'disabled' : ''}>${esc(label)}</option>`;
-        }).join('');
-      } catch (e) {
-        sel.innerHTML = `<option value="">Error loading sessions</option>`;
-      }
-    }
-
     async function loadHistory() {
       const tbody = document.getElementById('historyBody');
       try {
         const rows = await api('/portal/attendance');
+        document.getElementById('attendanceCount').textContent = rows.length;
+        document.getElementById('historyCount').textContent = rows.length;
+        const now = new Date();
+        const presentMonth = rows.filter(r => {
+          const d = new Date(r.timestamp);
+          return r.status === 'Present' && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+        }).length;
+        document.getElementById('presentMonth').textContent = presentMonth;
         if (!rows.length) {
-          tbody.innerHTML = '<tr><td colspan="3" class="text-muted small">No attendance records yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="3" class="text-muted small">No attendance records yet. Your first check-in will show here.</td></tr>';
           return;
         }
-        tbody.innerHTML = rows.slice(0, 10).map(r => {
+        tbody.innerHTML = rows.slice(0, 12).map(r => {
           const statusCls = r.status === 'Present' ? 'bg-success' : (r.status === 'Late' ? 'bg-warning text-dark' : 'bg-secondary');
           return `<tr>
-            <td class="small">${esc(r.session_date)}</td>
-            <td class="small">${esc(r.course_code)}</td>
+            <td class="small">${esc(fmtDateTime(r.timestamp))}</td>
+            <td class="small"><span class="fw-semibold">${esc(r.course_code)}</span><span class="d-block text-muted" style="font-size:0.75rem;">${esc(r.course_name)}</span></td>
             <td><span class="badge ${statusCls}">${esc(r.status)}</span></td>
           </tr>`;
         }).join('');
@@ -250,141 +248,25 @@
       }
     }
 
-    // Camera + recognition
-    let stream = null;
-    async function startCamera() {
-      const msg = document.getElementById('liveMsg');
-      try {
-        stream = await openCameraStream();
-        const video = document.getElementById('video');
-        video.srcObject = stream;
-        document.getElementById('cameraPlaceholder').classList.add('d-none');
-        document.getElementById('btnStart').disabled = true;
-        document.getElementById('btnStop').disabled = false;
-        document.getElementById('btnCapture').disabled = false;
-        setCamStatus('Camera on', 'bg-success');
-        msg.textContent = 'Camera ready. Select a session and click "Mark My Attendance".';
-      } catch (e) {
-        setCamStatus('Camera error', 'bg-danger');
-        msg.textContent = e.message;
-        msg.className = 'text-danger small mt-2';
-      }
-    }
-
-    function stopCamera() {
-      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-      document.getElementById('video').srcObject = null;
-      document.getElementById('cameraPlaceholder').classList.remove('d-none');
-      document.getElementById('btnStart').disabled = false;
-      document.getElementById('btnStop').disabled = true;
-      document.getElementById('btnCapture').disabled = true;
-      setCamStatus('Camera off', 'bg-secondary');
-      clearOverlay();
-    }
-
-    function setCamStatus(text, cls) {
-      const el = document.getElementById('camStatus');
-      el.textContent = text;
-      el.className = `badge ${cls}`;
-    }
-
-    function clearOverlay() {
-      const overlay = document.getElementById('overlay');
-      const ctx = overlay.getContext('2d');
-      ctx.clearRect(0, 0, overlay.width, overlay.height);
-    }
-
-    function showResult(type, title, detail) {
-      const area = document.getElementById('resultArea');
-      const card = document.getElementById('resultCard');
-      area.classList.remove('d-none');
-      const icons = { success: 'bi-check-circle-fill', warning: 'bi-exclamation-triangle-fill', danger: 'bi-x-circle-fill', info: 'bi-info-circle-fill' };
-      card.className = `result-card result-${type}`;
-      card.innerHTML = `<div class="result-icon"><i class="bi ${icons[type] || icons.info}"></i></div>
-        <div><div class="result-title">${esc(title)}</div><div class="result-detail">${detail}</div></div>`;
-    }
-
-    async function recognizeBlob(blob) {
-      const sessionId = document.getElementById('sessionSelect').value;
-      const msg = document.getElementById('liveMsg');
-      if (!sessionId) { showResult('warning', 'Select a session', 'Please choose a course session before marking attendance.'); return; }
-
-      msg.textContent = 'Recognizing your face...';
-      msg.className = 'text-muted small mt-2';
-
-      const form = new FormData();
-      form.append('file', blob, blob.name || 'capture.jpg');
-
-      try {
-        const res = await api(`/portal/attendance/recognize?session_id=${encodeURIComponent(sessionId)}`, { method: 'POST', body: form });
-        handleResult(res);
-        loadHistory();
-      } catch (e) {
-        showResult('danger', 'Error', esc(e.message));
-        msg.textContent = '';
-      }
-    }
-
-    async function captureAndRecognize() {
-      const video = document.getElementById('video');
-      if (!video.videoWidth) {
-        showResult('warning', 'Camera not ready', 'Start the camera or use "Use Photo" to upload a picture instead.');
-        return;
-      }
-
-      const canvas = document.getElementById('capture-canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      canvas.getContext('2d').drawImage(video, 0, 0);
-
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
-      await recognizeBlob(blob);
-    }
-
-    async function recognizeFromPhoto(input) {
-      const file = input.files && input.files[0];
-      input.value = '';
-      if (!file) return;
-      if (!file.type || !file.type.startsWith('image/')) {
-        showResult('warning', 'Invalid file', 'Please choose an image file.');
-        return;
-      }
-      await recognizeBlob(file);
-    }
-
-    function handleResult(res) {
-      const msg = document.getElementById('liveMsg');
-      msg.textContent = '';
-      if (res.status === 'recognized') {
-        showResult('success', 'Attendance Marked!', `Welcome, <strong>${esc(res.full_name)}</strong> (${esc(res.student_id)}).<br>Confidence: <strong>${Number(res.confidence).toFixed(3)}</strong>`);
-      } else if (res.status === 'already_marked') {
-        showResult('info', 'Already Marked', `Your attendance is already recorded for this session.<br>Status: <strong>${esc(res.attendance_status)}</strong>`);
-      } else if (res.status === 'no_face') {
-        showResult('warning', 'No Face Detected', 'Please face the camera directly with good lighting and try again.');
-      } else if (res.status === 'not_recognized') {
-        showResult('danger', 'Face Not Recognized', `Confidence (${Number(res.confidence || 0).toFixed(3)}) is below the threshold. Try better lighting or ask admin to register your face photos.`);
-      } else if (res.status === 'identity_mismatch') {
-        showResult('danger', 'Identity Mismatch', `The recognized face does not match your account. Please use your own account.`);
-      } else if (res.status === 'no_embedding_model') {
-        showResult('warning', 'Face Model Not Ready', esc(res.message));
-      } else {
-        showResult('info', 'Result', esc(res.message || 'Unknown response'));
-      }
-    }
-
     async function loadFaceStatus() {
+      const badge = document.getElementById('faceStatusBadge');
+      const hero = document.getElementById('heroFaceStatus');
       try {
         const s = await api('/portal/face-status');
-        const badge = document.getElementById('faceStatusBadge');
         if (s.ready) {
           badge.className = 'badge bg-success';
-          badge.textContent = `${s.embeddings_count} face embedding(s) ready`;
+          badge.textContent = `${s.embeddings_count} embedding(s) ready`;
+          hero.innerHTML = '<i class="bi bi-shield-check"></i> Face profile ready';
+          hero.classList.add('ready');
         } else {
           badge.className = 'badge bg-warning text-dark';
-          badge.textContent = 'No face enrolled yet';
+          badge.textContent = 'No face enrolled';
+          hero.innerHTML = '<i class="bi bi-exclamation-circle"></i> Face photo not enrolled yet';
+          hero.classList.remove('ready');
         }
       } catch (e) {
-        document.getElementById('faceStatusBadge').textContent = 'Status unavailable';
+        badge.textContent = 'Status unavailable';
+        hero.innerHTML = '<i class="bi bi-exclamation-circle"></i> Face status unavailable';
       }
     }
 
@@ -409,9 +291,9 @@
       }
     });
 
-    // Init
+    tickClock();
+    setInterval(tickClock, 1000);
     loadCourses();
-    loadSessions();
     loadHistory();
     loadFaceStatus();
   </script>

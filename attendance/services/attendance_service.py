@@ -55,7 +55,6 @@ class AttendanceService:
             confidence=confidence,
             source=source,
             note=note,
-            timestamp=timezone.now(),
         )
         return record, True
 

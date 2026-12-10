@@ -29,6 +29,8 @@ urlpatterns = [
     path("attendance-page/", pages.attendance_page),
     path("student-page", pages.student_page),
     path("student-page/", pages.student_page),
+    path("face-attendance", pages.face_attendance_page),
+    path("face-attendance/", pages.face_attendance_page),
     path("admin-page", pages.admin_page),
     path("admin-page/", pages.admin_page),
     # Auth API

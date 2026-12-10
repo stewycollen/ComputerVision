@@ -6,7 +6,7 @@
   <title>Admin Dashboard - CQUPT Attendance</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="/static/css/styles.css?v=20261209b" rel="stylesheet">
+  <link href="/static/css/styles.css?v=20261209i" rel="stylesheet">
 </head>
 <body class="portal-body">
   <nav class="navbar navbar-expand-lg portal-nav sticky-top">
@@ -172,7 +172,7 @@
           <div class="card-body px-4 pb-4">
             <div class="table-responsive">
               <table class="table table-sm align-middle mb-0">
-                <thead><tr><th>Time</th><th>Student</th><th>Course</th><th>Status</th><th>Confidence</th><th>Source</th></tr></thead>
+                <thead><tr><th>Date &amp; Time</th><th>Student</th><th>Course</th><th>Status</th><th>Confidence</th><th>Source</th></tr></thead>
                 <tbody id="recentBody">
                   <tr><td colspan="6" class="text-muted">Loading...</td></tr>
                 </tbody>
@@ -284,6 +284,16 @@
     }
     function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+    function fmtDateTime(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleString(undefined, {
+        year: 'numeric', month: 'short', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+      });
+    }
+
     async function logout() {
       await fetch('/auth/logout', { method: 'POST' });
       window.location.href = '/login';
@@ -321,7 +331,7 @@
           recentBody.innerHTML = m.recent_recognitions.map(r => {
             const statusCls = r.status === 'Present' ? 'bg-success' : (r.status === 'Late' ? 'bg-warning text-dark' : 'bg-secondary');
             const conf = r.confidence != null ? Number(r.confidence).toFixed(3) : '-';
-            const time = r.timestamp ? new Date(r.timestamp).toLocaleString() : '-';
+            const time = fmtDateTime(r.timestamp);
             return `<tr>
               <td class="small">${esc(time)}</td>
               <td class="small">${esc(r.student_name)} <span class="text-muted">(${esc(r.student_id)})</span></td>

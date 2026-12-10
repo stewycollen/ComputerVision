@@ -139,6 +139,9 @@ def recognize_and_mark(request):
                                 "full_name": name,
                                 "attendance_marked": created,
                                 "attendance_id": record.id,
+                                "timestamp": record.timestamp.isoformat()
+                                if record.timestamp
+                                else None,
                             }
                         )
                     except ValueError as exc:

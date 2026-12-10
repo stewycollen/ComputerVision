@@ -21,11 +21,18 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function fmtTime(iso) {
+function fmtDateTime(iso) {
   if (!iso) return '-';
   const d = new Date(iso);
   if (isNaN(d.getTime())) return iso;
-  return d.toLocaleString();
+  return d.toLocaleString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
 }
 
 function badge(status) {
@@ -63,7 +70,7 @@ async function loadRecentAttendance() {
     }
     tbody.innerHTML = recent.map(r => `
       <tr>
-        <td>${esc(fmtTime(r.timestamp))}</td>
+        <td>${esc(fmtDateTime(r.timestamp))}</td>
         <td>${esc(r.student_name)} <span class="text-muted small">(${esc(r.student_code)})</span></td>
         <td>${esc(r.course_code)}</td>
         <td>${badge(r.status)}</td>
@@ -262,7 +269,7 @@ async function loadAttendanceTable() {
     tbody.innerHTML = rows.map(r => `
       <tr>
         <td>${r.id}</td>
-        <td>${esc(r.session_date)}</td>
+        <td>${esc(fmtDateTime(r.timestamp))}</td>
         <td>${esc(r.course_code)}</td>
         <td><code>${esc(r.student_code)}</code></td>
         <td>${esc(r.student_name)}</td>
@@ -480,7 +487,7 @@ function renderRecognitionResults(res) {
       <td>${esc(r.full_name || 'Unknown')}</td>
       <td>${esc(r.student_id || '-')}</td>
       <td>${r.confidence != null ? Number(r.confidence).toFixed(3) : '-'}</td>
-      <td>${badge(r.status)} ${r.attendance_marked ? '<span class="badge bg-primary ms-1">marked</span>' : ''}</td>
+      <td>${badge(r.status)} ${r.attendance_marked ? '<span class="badge bg-primary ms-1">marked</span>' : ''}${r.timestamp ? `<div class="small text-muted mt-1">${esc(fmtDateTime(r.timestamp))}</div>` : ''}</td>
     </tr>
   `).join('');
 }
@@ -501,7 +508,7 @@ async function loadSessionLog() {
     }
     tbody.innerHTML = rows.map(r => `
       <tr>
-        <td>${esc(fmtTime(r.timestamp))}</td>
+        <td>${esc(fmtDateTime(r.timestamp))}</td>
         <td>${esc(r.student_name)} <span class="text-muted small">(${esc(r.student_code)})</span></td>
         <td>${badge(r.status)}</td>
         <td>${r.confidence != null ? Number(r.confidence).toFixed(3) : '-'}</td>

@@ -20,6 +20,8 @@ A detailed method review is in [`docs/research_methods_review.md`](docs/research
 - Student registration + face image upload (embedding extraction)
 - Course/class session management
 - Live attendance page (browser webcam -> capture frame -> recognize -> mark attendance)
+- Student face-attendance page with a dedicated check-in flow and photo fallback
+- Automatic attendance date/time stamped by the server (no manual entry)
 - Duplicate attendance prevention (DB unique constraint per student/session)
 - Manual attendance correction (audit-friendly `source=manual`)
 - Attendance reports with CSV/Excel export
@@ -117,6 +119,7 @@ Open:
 - Students: http://127.0.0.1:8000/students-page
 - Live attendance: http://127.0.0.1:8000/live-page
 - Reports: http://127.0.0.1:8000/attendance-page
+- Student face attendance: http://127.0.0.1:8000/face-attendance
 - Django admin: http://127.0.0.1:8000/django-admin/ (create a login with `python manage.py createsuperuser`)
 
 ### 5.4 Camera requirements
@@ -131,7 +134,7 @@ Live capture uses the **browser** camera (the server never opens the webcam):
   VirtualBox use **Devices → Webcams → select your camera**, then restart the
   browser. On Linux, `ls /dev/video0` should succeed once it is passed through.
 - If no camera is available, use the **Use Photo** button on the Live
-  Attendance or Student Portal page to upload a picture and recognize it.
+  Attendance or Face Attendance page to upload a picture and recognize it.
 
 ## 6. Usage Workflow
 
@@ -140,7 +143,8 @@ Live capture uses the **browser** camera (the server never opens the webcam):
 3. **Register students** (student ID, name).
 4. **Upload face images** per student (5-10 images, varied angle/lighting/distance).
 5. Open **Live Attendance**, select session, start camera, click *Capture & Recognize* (or Auto Mode).
-6. Review records in **Reports**; export CSV/Excel; manually correct if needed.
+6. Students can also sign in and use **Face Attendance** from the portal to check themselves in; the server records the exact date and time automatically.
+7. Review records in **Reports**; export CSV/Excel; manually correct if needed.
 
 ## 7. Data Collection
 

@@ -123,7 +123,7 @@ class Attendance(models.Model):
     session = models.ForeignKey(
         ClassSession, on_delete=models.CASCADE, related_name="attendance_records"
     )
-    timestamp = models.DateTimeField(default=timezone.now)
+    timestamp = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=30, default="Present")
     confidence = models.FloatField(null=True, blank=True)
     source = models.CharField(max_length=50, default="auto")  # auto/manual
