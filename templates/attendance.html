@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-1">Attendance Reports</h2>
+    <p class="text-muted mb-0">View, filter, export, and manually correct attendance records.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary" onclick="loadAttendanceTable()">Refresh</button>
+    <a class="btn btn-outline-success" id="export-csv" href="/attendance/report.csv" target="_blank"><i class="bi bi-filetype-csv me-1"></i>Export CSV</a>
+    <a class="btn btn-outline-success" id="export-xlsx" href="/attendance/report.xlsx" target="_blank"><i class="bi bi-file-earmark-excel me-1"></i>Export Excel</a>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Filter by Session</label>
+        <select class="form-select" id="report-session-filter">
+          <option value="">All sessions</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-primary" onclick="loadAttendanceTable()">Apply Filter</button>
+      </div>
+      <div class="col-md-5 text-muted small">
+        Manual corrections are supported for false recognitions/missed attendance (audit via source=manual).
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>ID</th><th>Date</th><th>Course</th><th>Student ID</th><th>Name</th><th>Status</th><th>Confidence</th><th>Source</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="attendance-body">
+          <tr><td colspan="9" class="text-muted">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Correction Modal -->
+<div class="modal fade" id="correctionModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Correct Attendance Record</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="corr-attendance-id">
+        <div class="mb-2">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="corr-status">
+            <option value="Present">Present</option>
+            <option value="Late">Late</option>
+            <option value="Absent">Absent</option>
+            <option value="Excused">Excused</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Note</label>
+          <textarea class="form-control" id="corr-note" rows="2" placeholder="Reason for correction"></textarea>
+        </div>
+        <div id="corr-msg" class="small"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" onclick="submitCorrection()">Save Correction</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  loadSessionsIntoReportFilter();
+  loadAttendanceTable();
+  document.getElementById('report-session-filter').addEventListener('change', () => {
+    const sid = document.getElementById('report-session-filter').value;
+    const csv = document.getElementById('export-csv');
+    const xlsx = document.getElementById('export-xlsx');
+    csv.href = sid ? `/attendance/report.csv?session_id=${sid}` : '/attendance/report.csv';
+    xlsx.href = sid ? `/attendance/report.xlsx?session_id=${sid}` : '/attendance/report.xlsx';
+  });
+</script>
+{% endblock %}

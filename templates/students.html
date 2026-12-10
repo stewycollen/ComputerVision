@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-1">Student Management</h2>
+    <p class="text-muted mb-0">Register students, upload face images, and manage enrollments.</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white"><strong>Register Student</strong></div>
+      <div class="card-body">
+        <form id="student-form">
+          <div class="mb-2">
+            <label class="form-label">Student ID</label>
+            <input class="form-control" id="student_id" placeholder="e.g. STU001" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Full Name</label>
+            <input class="form-control" id="full_name" placeholder="Full name" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Email (optional)</label>
+            <input class="form-control" id="email" type="email" placeholder="email@example.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Registration Number (optional)</label>
+            <input class="form-control" id="registration_number" placeholder="Reg no.">
+          </div>
+          <button class="btn btn-primary w-100" type="submit">Register Student</button>
+        </form>
+        <div id="student-form-msg" class="small mt-2"></div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white"><strong>Upload Face Image</strong></div>
+      <div class="card-body">
+        <form id="upload-form">
+          <div class="mb-2">
+            <label class="form-label">Student ID</label>
+            <input class="form-control" id="upload_student_id" placeholder="e.g. STU001" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Face Image (JPEG/PNG)</label>
+            <input class="form-control" id="upload_file" type="file" accept="image/jpeg,image/png" required>
+          </div>
+          <button class="btn btn-success w-100" type="submit">Upload & Extract Embedding</button>
+        </form>
+        <div class="small text-muted mt-2">Tip: upload 5-10 images per student (front, slight left/right, different lighting).</div>
+        <div id="upload-msg" class="small mt-2"></div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white"><strong>Course / Enrollment Setup</strong></div>
+      <div class="card-body">
+        <form id="course-form" class="mb-3">
+          <label class="form-label">New Course</label>
+          <input class="form-control mb-2" id="course_code" placeholder="Course code (e.g. CS101)" required>
+          <input class="form-control mb-2" id="course_name" placeholder="Course name" required>
+          <button class="btn btn-outline-primary btn-sm" type="submit">Create Course</button>
+        </form>
+        <hr>
+        <form id="session-form">
+          <label class="form-label">Create Class Session</label>
+          <select class="form-select mb-2" id="session_course_id" required>
+            <option value="">Select course...</option>
+          </select>
+          <input class="form-control mb-2" id="session_date" type="date">
+          <button class="btn btn-outline-primary btn-sm" type="submit">Create Session</button>
+        </form>
+        <div id="setup-msg" class="small mt-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong>Registered Students</strong>
+        <button class="btn btn-sm btn-outline-secondary" onclick="loadStudents()">Refresh</button>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Reg. No.</th>
+                <th>Embeddings</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="students-body">
+              <tr><td colspan="6" class="text-muted">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-3">
+      <div class="card-header bg-white"><strong>Available Sessions</strong></div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>ID</th><th>Course ID</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="sessions-body"><tr><td colspan="4" class="text-muted">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  loadStudents();
+  loadCoursesIntoSelect();
+  loadSessionsTable();
+  document.getElementById('student-form').addEventListener('submit', onCreateStudent);
+  document.getElementById('upload-form').addEventListener('submit', onUploadImage);
+  document.getElementById('course-form').addEventListener('submit', onCreateCourse);
+  document.getElementById('session-form').addEventListener('submit', onCreateSession);
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-1">Dashboard</h2>
+    <p class="text-muted mb-0">Overview of classroom attendance activity.</p>
+  </div>
+  <button class="btn btn-outline-primary" onclick="loadStats()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card stat-card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Registered Students</div>
+        <div class="display-6 fw-bold" id="stat-total">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Present Today</div>
+        <div class="display-6 fw-bold text-success" id="stat-present">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Absent Today</div>
+        <div class="display-6 fw-bold text-danger" id="stat-absent">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Attendance Rate</div>
+        <div class="display-6 fw-bold text-primary" id="stat-rate">0%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white"><strong>Recent Attendance Records</strong></div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Time</th><th>Student</th><th>Course</th><th>Status</th><th>Confidence</th></tr></thead>
+            <tbody id="recent-attendance-body">
+              <tr><td colspan="5" class="text-muted">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white"><strong>Quick Setup</strong></div>
+      <div class="card-body">
+        <ol class="mb-0 small">
+          <li>Create a course and a class session (API or DB seed).</li>
+          <li>Register students on the <a href="/students-page">Students</a> page.</li>
+          <li>Upload 5-10 face photos per student (different angles/lighting).</li>
+          <li>Open <a href="/live-page">Live Attendance</a>, select session, start camera.</li>
+          <li>Review/export records on the <a href="/attendance-page">Reports</a> page.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white"><strong>System Notes</strong></div>
+      <div class="card-body small text-muted">
+        <p class="mb-2"><strong>Research mode:</strong> RetinaFace + ArcFace (InsightFace) recommended for best accuracy.</p>
+        <p class="mb-2"><strong>Fallback mode:</strong> If InsightFace is not installed, the app still runs but recognition needs embeddings/model setup.</p>
+        <p class="mb-0"><strong>Privacy:</strong> Collect images with consent, limit access, and avoid storing unnecessary video.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  loadStats();
+  loadRecentAttendance();
+</script>
+{% endblock %}

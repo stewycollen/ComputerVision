@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-1">Live Attendance Monitoring</h2>
+    <p class="text-muted mb-0">Start a class session, capture frames from the camera, and auto-mark attendance.</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong>Camera Feed</strong>
+        <span id="live-status" class="badge bg-secondary">Camera off</span>
+      </div>
+      <div class="card-body">
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Active Session</label>
+            <select class="form-select" id="live-session-id">
+              <option value="">Select a session...</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Auto-recognition interval (seconds)</label>
+            <input class="form-control" id="live-interval" type="number" min="2" max="30" value="5">
+          </div>
+        </div>
+
+        <div class="video-wrap mb-3">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+        </div>
+        <canvas id="capture-canvas" class="d-none"></canvas>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-primary" id="btn-start-camera" onclick="startCamera()"><i class="bi bi-camera-video me-1"></i>Start Camera</button>
+          <button class="btn btn-outline-secondary" id="btn-stop-camera" onclick="stopCamera()" disabled>Stop Camera</button>
+          <button class="btn btn-success" id="btn-capture" onclick="captureAndRecognize()" disabled><i class="bi bi-bullseye me-1"></i>Capture & Recognize</button>
+          <button class="btn btn-outline-success" id="btn-auto" onclick="toggleAutoRecognize()" disabled>Start Auto Mode</button>
+          <label class="btn btn-outline-primary mb-0" title="No camera? Upload a photo instead">
+            <i class="bi bi-image me-1"></i>Use Photo
+            <input type="file" id="photo-input" accept="image/*" class="d-none" onchange="recognizeFromPhoto(this)">
+          </label>
+        </div>
+        <div id="live-msg" class="small mt-2 text-muted">Select a session and start the camera.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white"><strong>Recognition Results (last capture)</strong></div>
+      <div class="card-body">
+        <div id="recognition-summary" class="small text-muted mb-2">No captures yet.</div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Name</th><th>Student ID</th><th>Confidence</th><th>Status</th></tr></thead>
+            <tbody id="recognition-results-body">
+              <tr><td colspan="4" class="text-muted">Waiting...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white"><strong>Session Attendance Log</strong></div>
+      <div class="card-body">
+        <div class="table-responsive" style="max-height: 320px; overflow:auto;">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Time</th><th>Student</th><th>Status</th><th>Conf.</th></tr></thead>
+            <tbody id="session-log-body">
+              <tr><td colspan="4" class="text-muted">Select a session.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  loadSessionsIntoLiveSelect();
+  document.getElementById('live-session-id').addEventListener('change', () => {
+    loadSessionLog();
+  });
+</script>
+{% endblock %}

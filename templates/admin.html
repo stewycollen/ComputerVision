@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard - CQUPT Attendance</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/static/css/styles.css" rel="stylesheet">
+</head>
+<body class="portal-body">
+  <nav class="navbar navbar-expand-lg portal-nav sticky-top">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/admin-page">
+        <span class="brand-icon-sm admin"><i class="bi bi-shield-lock-fill"></i></span>
+        <span>
+          <span class="d-block fw-bold brand-title">CQUPT Attendance</span>
+          <span class="d-block brand-sub">Administrator Dashboard</span>
+        </span>
+      </a>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <div class="d-none d-md-block text-end">
+          <div class="fw-semibold small">Administrator</div>
+          <div class="text-muted" style="font-size:0.75rem;">admin</div>
+        </div>
+        <div class="avatar-circle admin-avatar">A</div>
+        <button class="btn btn-outline-secondary btn-sm" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid px-4 py-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+      <div>
+        <p class="text-muted mb-1"><i class="bi bi-building me-1"></i>Chongqing University of Posts and Telecommunications</p>
+        <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+        <p class="text-muted mb-0">Manage students, assign courses, and monitor face recognition performance.</p>
+      </div>
+      <button class="btn btn-outline-primary" onclick="refreshAll()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+    </div>
+
+    <!-- Metrics -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-xl-3">
+        <div class="metric-card">
+          <div class="metric-icon bg-primary-soft text-primary"><i class="bi bi-people-fill"></i></div>
+          <div>
+            <div class="metric-label">Registered Students</div>
+            <div class="metric-value" id="mStudents">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="metric-card">
+          <div class="metric-icon bg-success-soft text-success"><i class="bi bi-journal-check"></i></div>
+          <div>
+            <div class="metric-label">Courses</div>
+            <div class="metric-value" id="mCourses">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="metric-card">
+          <div class="metric-icon bg-info-soft text-info"><i class="bi bi-camera"></i></div>
+          <div>
+            <div class="metric-label">Face Embeddings</div>
+            <div class="metric-value" id="mEmbeddings">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="metric-card">
+          <div class="metric-icon bg-warning-soft text-warning"><i class="bi bi-clipboard2-check"></i></div>
+          <div>
+            <div class="metric-label">Attendance Records</div>
+            <div class="metric-value" id="mAttendance">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CV metrics -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-6 col-xl-3">
+        <div class="card soft-card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted small fw-semibold">Recognition Success Rate</span>
+              <i class="bi bi-bullseye text-success"></i>
+            </div>
+            <div class="h3 fw-bold mb-1" id="mSuccessRate">0%</div>
+            <div class="progress" style="height:8px;"><div class="progress-bar bg-success" id="mSuccessBar" style="width:0%"></div></div>
+            <div class="small text-muted mt-2">Auto-recognized present / total auto records</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <div class="card soft-card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted small fw-semibold">Average Match Confidence</span>
+              <i class="bi bi-activity text-primary"></i>
+            </div>
+            <div class="h3 fw-bold mb-1" id="mAvgConf">0.0000</div>
+            <div class="small text-muted">Min: <span id="mMinConf">0</span> &middot; Max: <span id="mMaxConf">0</span></div>
+            <div class="small text-muted mt-1">Cosine similarity scores (ArcFace/embedding)</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <div class="card soft-card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted small fw-semibold">Face Enrollment Coverage</span>
+              <i class="bi bi-person-bounding-box text-info"></i>
+            </div>
+            <div class="h3 fw-bold mb-1" id="mCoverage">0%</div>
+            <div class="progress" style="height:8px;"><div class="progress-bar bg-info" id="mCoverageBar" style="width:0%"></div></div>
+            <div class="small text-muted mt-2"><span id="mEnrolledFaces">0</span> of <span id="mTotalStudents2">0</span> students have face embeddings</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <div class="card soft-card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-muted small fw-semibold">Auto Recognition Records</span>
+              <i class="bi bi-cpu text-warning"></i>
+            </div>
+            <div class="h3 fw-bold mb-1" id="mAutoRecords">0</div>
+            <div class="small text-muted">Total sessions: <span id="mSessions">0</span></div>
+            <div class="small text-muted mt-1">Face-based attendance attempts (auto)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Students & assignment -->
+      <div class="col-xl-8">
+        <div class="card soft-card mb-4">
+          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <h5 class="fw-bold mb-1"><i class="bi bi-people-fill text-primary me-2"></i>Registered Students</h5>
+                <p class="text-muted small mb-0">View registered students and assign courses.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body px-4 pb-4">
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Face Embeddings</th>
+                    <th>Assigned Courses</th>
+                    <th>Assign Course</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsBody">
+                  <tr><td colspan="5" class="text-muted">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card soft-card">
+          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+            <h5 class="fw-bold mb-1"><i class="bi bi-clock-history text-primary me-2"></i>Recent Recognition Activity</h5>
+            <p class="text-muted small mb-0">Latest attendance recognition events.</p>
+          </div>
+          <div class="card-body px-4 pb-4">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead><tr><th>Time</th><th>Student</th><th>Course</th><th>Status</th><th>Confidence</th><th>Source</th></tr></thead>
+                <tbody id="recentBody">
+                  <tr><td colspan="6" class="text-muted">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Courses management -->
+      <div class="col-xl-4">
+        <div class="card soft-card mb-4">
+          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+            <h5 class="fw-bold mb-1"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Create Course</h5>
+            <p class="text-muted small mb-0">Add a course that can be assigned to students.</p>
+          </div>
+          <div class="card-body px-4 pb-4">
+            <form id="courseForm">
+              <div class="mb-3">
+                <label class="form-label">Course Code</label>
+                <input type="text" class="form-control" id="courseCode" placeholder="e.g. CS101" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Course Name</label>
+                <input type="text" class="form-control" id="courseName" placeholder="e.g. Computer Vision" required>
+              </div>
+              <div id="courseMsg" class="alert py-2 d-none"></div>
+              <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-lg me-1"></i>Create Course</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card soft-card mb-4">
+          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="fw-bold mb-0"><i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Courses</h5>
+              <span class="badge bg-primary-subtle text-primary" id="courseCount">0</span>
+            </div>
+          </div>
+          <div class="card-body px-4 pb-4">
+            <div id="coursesList" class="course-list">
+              <div class="text-muted small">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card soft-card mb-4">
+          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+            <h5 class="fw-bold mb-1"><i class="bi bi-calendar2-week text-primary me-2"></i>Create Class Session</h5>
+            <p class="text-muted small mb-0">Create a session so students can mark attendance for a course.</p>
+          </div>
+          <div class="card-body px-4 pb-4">
+            <form id="sessionForm">
+              <div class="mb-3">
+                <label class="form-label">Course</label>
+                <select class="form-select" id="sessionCourse" required>
+                  <option value="">Select course...</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Session Date</label>
+                <input type="date" class="form-control" id="sessionDate">
+              </div>
+              <div id="sessionMsg" class="alert py-2 d-none"></div>
+              <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-plus-lg me-1"></i>Create Session</button>
+            </form>
+            <div class="mt-3">
+              <div class="small fw-semibold mb-2">Recent Sessions</div>
+              <div id="sessionsList" class="small text-muted">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card soft-card mb-4">
+          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+            <h5 class="fw-bold mb-1"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Attendance by Course</h5>
+          </div>
+          <div class="card-body px-4 pb-4">
+            <div id="courseStats" class="small text-muted">Loading...</div>
+          </div>
+        </div>
+
+        <div class="card soft-card">
+          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+            <h5 class="fw-bold mb-1"><i class="bi bi-cpu-fill text-primary me-2"></i>CV Model & Thresholds</h5>
+            <p class="text-muted small mb-0">Current face recognition configuration.</p>
+          </div>
+          <div class="card-body px-4 pb-4">
+            <div id="modelConfig" class="small text-muted">Loading...</div>
+            <hr>
+            <div class="small fw-semibold mb-2">Confidence Distribution</div>
+            <div id="confDist" class="small text-muted">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let coursesCache = [];
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, { headers: { 'Accept': 'application/json', ...(options.headers || {}) }, ...options });
+      const ct = res.headers.get('content-type') || '';
+      const data = ct.includes('application/json') ? await res.json() : await res.text();
+      if (!res.ok) throw new Error((data && data.detail) || (typeof data === 'string' ? data : 'Request failed'));
+      return data;
+    }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    async function logout() {
+      await fetch('/auth/logout', { method: 'POST' });
+      window.location.href = '/login';
+    }
+
+    function showMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = `alert py-2 ${text ? '' : 'd-none'} ${type === 'success' ? 'alert-success' : 'alert-danger'}`;
+    }
+
+    async function loadMetrics() {
+      try {
+        const m = await api('/admin/metrics');
+        document.getElementById('mStudents').textContent = m.total_students;
+        document.getElementById('mCourses').textContent = m.total_courses;
+        document.getElementById('mEmbeddings').textContent = m.total_embeddings;
+        document.getElementById('mAttendance').textContent = m.total_attendance_records;
+        document.getElementById('mSuccessRate').textContent = m.recognition_success_rate + '%';
+        document.getElementById('mSuccessBar').style.width = Math.min(100, m.recognition_success_rate) + '%';
+        document.getElementById('mAvgConf').textContent = Number(m.avg_confidence).toFixed(4);
+        document.getElementById('mMinConf').textContent = Number(m.min_confidence).toFixed(4);
+        document.getElementById('mMaxConf').textContent = Number(m.max_confidence).toFixed(4);
+        document.getElementById('mCoverage').textContent = m.face_enrollment_coverage + '%';
+        document.getElementById('mCoverageBar').style.width = Math.min(100, m.face_enrollment_coverage) + '%';
+        document.getElementById('mEnrolledFaces').textContent = m.students_with_face_enrolled;
+        document.getElementById('mTotalStudents2').textContent = m.total_students;
+        document.getElementById('mAutoRecords').textContent = m.auto_recognition_records;
+        document.getElementById('mSessions').textContent = m.total_sessions;
+
+        const recentBody = document.getElementById('recentBody');
+        if (!m.recent_recognitions.length) {
+          recentBody.innerHTML = '<tr><td colspan="6" class="text-muted">No recognition activity yet.</td></tr>';
+        } else {
+          recentBody.innerHTML = m.recent_recognitions.map(r => {
+            const statusCls = r.status === 'Present' ? 'bg-success' : (r.status === 'Late' ? 'bg-warning text-dark' : 'bg-secondary');
+            const conf = r.confidence != null ? Number(r.confidence).toFixed(3) : '-';
+            const time = r.timestamp ? new Date(r.timestamp).toLocaleString() : '-';
+            return `<tr>
+              <td class="small">${esc(time)}</td>
+              <td class="small">${esc(r.student_name)} <span class="text-muted">(${esc(r.student_id)})</span></td>
+              <td class="small">${esc(r.course_code)}</td>
+              <td><span class="badge ${statusCls}">${esc(r.status)}</span></td>
+              <td class="small">${conf}</td>
+              <td class="small">${esc(r.source)}</td>
+            </tr>`;
+          }).join('');
+        }
+
+        const statsEl = document.getElementById('courseStats');
+        if (!m.course_attendance.length) {
+          statsEl.innerHTML = '<span class="text-muted">No course attendance data yet.</span>';
+        } else {
+          const max = Math.max(...m.course_attendance.map(x => x.attendance_count), 1);
+          statsEl.innerHTML = m.course_attendance.map(c => `
+            <div class="mb-2">
+              <div class="d-flex justify-content-between"><span class="fw-semibold">${esc(c.course_code)}</span><span class="text-muted">${c.attendance_count}</span></div>
+              <div class="progress" style="height:6px;"><div class="progress-bar" style="width:${(c.attendance_count/max)*100}%"></div></div>
+              <div class="text-muted" style="font-size:0.75rem;">${esc(c.course_name)}</div>
+            </div>
+          `).join('');
+        }
+
+        // Model config
+        const cfg = m.model_config || {};
+        document.getElementById('modelConfig').innerHTML = `
+          <div class="d-flex justify-content-between py-1 border-bottom"><span>Recognition model</span><span class="fw-semibold">${esc(cfg.recognition_model || '-')}</span></div>
+          <div class="d-flex justify-content-between py-1 border-bottom"><span>Detection model</span><span class="fw-semibold">${esc(cfg.detection_model || '-')}</span></div>
+          <div class="d-flex justify-content-between py-1 border-bottom"><span>Similarity threshold</span><span class="fw-semibold">${esc(cfg.similarity_threshold)}</span></div>
+          <div class="d-flex justify-content-between py-1 border-bottom"><span>Min face size</span><span class="fw-semibold">${esc(cfg.min_face_size)} px</span></div>
+          <div class="d-flex justify-content-between py-1"><span>Duplicate window</span><span class="fw-semibold">${esc(cfg.duplicate_window_minutes)} min</span></div>
+        `;
+
+        // Confidence distribution
+        const dist = m.confidence_distribution || {};
+        const totalDist = Object.values(dist).reduce((a,b)=>a+b,0) || 1;
+        const colors = { "0.0-0.4":"bg-danger", "0.4-0.6":"bg-warning", "0.6-0.8":"bg-info", "0.8-1.0":"bg-success" };
+        document.getElementById('confDist').innerHTML = Object.entries(dist).map(([k,v]) => `
+          <div class="mb-2">
+            <div class="d-flex justify-content-between"><span>${esc(k)}</span><span class="text-muted">${v}</span></div>
+            <div class="progress" style="height:6px;"><div class="progress-bar ${colors[k]||'bg-primary'}" style="width:${(v/totalDist)*100}%"></div></div>
+          </div>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadCourses() {
+      try {
+        coursesCache = await api('/admin/courses');
+        document.getElementById('courseCount').textContent = coursesCache.length;
+        const container = document.getElementById('coursesList');
+        if (!coursesCache.length) {
+          container.innerHTML = '<div class="text-muted small">No courses created yet.</div>';
+        } else {
+          container.innerHTML = coursesCache.map(c => `
+            <div class="course-item">
+              <div class="course-icon"><i class="bi bi-book"></i></div>
+              <div class="flex-grow-1">
+                <div class="fw-semibold">${esc(c.course_name)}</div>
+                <div class="text-muted small">${esc(c.course_code)} &middot; ${c.enrolled_students} student(s)</div>
+              </div>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteCourse(${c.id})" title="Delete"><i class="bi bi-trash"></i></button>
+            </div>
+          `).join('');
+        }
+        // populate session course select
+        const sel = document.getElementById('sessionCourse');
+        if (sel) {
+          const current = sel.value;
+          sel.innerHTML = '<option value="">Select course...</option>' + coursesCache.map(c => `<option value="${c.id}">${esc(c.course_code)} - ${esc(c.course_name)}</option>`).join('');
+          sel.value = current;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadStudents() {
+      const tbody = document.getElementById('studentsBody');
+      try {
+        const students = await api('/admin/students');
+        if (!students.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-muted">No students registered yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = students.map(s => {
+          const courseBadges = (s.courses || []).map(c =>
+            `<span class="badge bg-light text-dark border me-1 mb-1">${esc(c.course_code)} <button type="button" class="btn-close btn-close-sm ms-1" style="font-size:0.55rem;" onclick="unassignCourse('${esc(s.student_id)}', ${c.id})"></button></span>`
+          ).join('') || '<span class="text-muted small">None</span>';
+
+          const options = ['<option value="">Assign course...</option>']
+            .concat(coursesCache.map(c => `<option value="${c.id}">${esc(c.course_code)} - ${esc(c.course_name)}</option>`))
+            .join('');
+
+          return `<tr>
+            <td><span class="fw-semibold">${esc(s.student_id)}</span></td>
+            <td>${esc(s.full_name || ((s.first_name||'') + ' ' + (s.last_name||'')))}</td>
+            <td>
+              <span class="badge ${s.embeddings_count > 0 ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">
+                ${s.embeddings_count} embedding(s)
+              </span>
+            </td>
+            <td>${courseBadges}</td>
+            <td>
+              <div class="d-flex gap-2">
+                <select class="form-select form-select-sm" id="assign-${esc(s.student_id)}" style="max-width:220px;">${options}</select>
+                <button class="btn btn-sm btn-primary" onclick="assignCourse('${esc(s.student_id)}')">Assign</button>
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-danger">${esc(e.message)}</td></tr>`;
+      }
+    }
+
+    async function assignCourse(studentCode) {
+      const sel = document.getElementById(`assign-${studentCode}`);
+      const courseId = Number(sel.value);
+      if (!courseId) return;
+      try {
+        await api('/admin/enrollments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ student_code: studentCode, course_id: courseId })
+        });
+        await refreshAll();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function unassignCourse(studentCode, courseId) {
+      if (!confirm('Remove this course assignment?')) return;
+      try {
+        await api(`/admin/enrollments?student_code=${encodeURIComponent(studentCode)}&course_id=${courseId}`, { method: 'DELETE' });
+        await refreshAll();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function deleteCourse(courseId) {
+      if (!confirm('Delete this course? This will also remove related sessions/enrollments.')) return;
+      try {
+        await api(`/admin/courses/${courseId}`, { method: 'DELETE' });
+        await refreshAll();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    document.getElementById('courseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMsg('courseMsg', '', '');
+      try {
+        await api('/admin/courses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            course_code: document.getElementById('courseCode').value.trim(),
+            course_name: document.getElementById('courseName').value.trim()
+          })
+        });
+        showMsg('courseMsg', 'Course created successfully.', 'success');
+        e.target.reset();
+        await refreshAll();
+      } catch (err) {
+        showMsg('courseMsg', err.message, 'error');
+      }
+    });
+
+    async function loadSessions() {
+      const el = document.getElementById('sessionsList');
+      try {
+        const sessions = await api('/sessions/');
+        if (!sessions.length) { el.innerHTML = '<span class="text-muted">No sessions yet.</span>'; return; }
+        el.innerHTML = sessions.slice(0, 8).map(s => `
+          <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+            <span>#${s.id} · Course ${s.course_id} · ${esc(s.session_date)}</span>
+            <span class="badge ${s.status === 'open' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">${esc(s.status)}</span>
+          </div>
+        `).join('');
+      } catch (e) { el.innerHTML = `<span class="text-danger">${esc(e.message)}</span>`; }
+    }
+
+    document.getElementById('sessionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMsg('sessionMsg', '', '');
+      try {
+        await api('/sessions/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            course_id: Number(document.getElementById('sessionCourse').value),
+            session_date: document.getElementById('sessionDate').value || null
+          })
+        });
+        showMsg('sessionMsg', 'Session created.', 'success');
+        document.getElementById('sessionDate').value = '';
+        loadSessions();
+      } catch (err) {
+        showMsg('sessionMsg', err.message, 'error');
+      }
+    });
+
+    async function refreshAll() {
+      await loadCourses();
+      await Promise.all([loadMetrics(), loadStudents(), loadSessions()]);
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
