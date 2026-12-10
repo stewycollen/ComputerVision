@@ -6,112 +6,108 @@
   <title>Register - CQUPT Attendance System</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="/static/css/styles.css" rel="stylesheet">
+  <link href="/static/css/styles.css?v=20261209c" rel="stylesheet">
 </head>
-<body class="auth-body">
+<body class="auth-body auth-body-register">
   <div class="auth-bg"></div>
   <div class="container auth-container">
     <div class="row justify-content-center w-100">
-      <div class="col-12 col-md-10 col-lg-9 col-xl-8">
-        <div class="auth-card shadow-lg">
-          <div class="row g-0">
-            <div class="col-lg-5 auth-side d-none d-lg-flex">
-              <div class="auth-side-inner">
-                <div class="brand-badge mb-4">
-                  <i class="bi bi-mortarboard-fill"></i>
-                </div>
-                <p class="text-uppercase tracking-wide mb-2 small opacity-75">Chongqing University of Posts and Telecommunications</p>
-                <h1 class="display-6 fw-bold mb-3">Create Your Account</h1>
-                <p class="opacity-85 mb-4">Register to access your courses and mark attendance using secure face recognition.</p>
-                <div class="auth-features">
-                  <div class="auth-feature"><i class="bi bi-1-circle"></i><span>Register with your student ID</span></div>
-                  <div class="auth-feature"><i class="bi bi-2-circle"></i><span>Login and view your courses</span></div>
-                  <div class="auth-feature"><i class="bi bi-3-circle"></i><span>Mark attendance with your face</span></div>
-                </div>
+      <div class="col-12 col-xl-10">
+        <div class="register-card shadow-lg">
+          <div class="register-head">
+            <div class="d-flex align-items-center gap-3">
+              <div class="brand-badge brand-badge-sm flex-shrink-0">
+                <i class="bi bi-mortarboard-fill"></i>
+              </div>
+              <div>
+                <div class="register-university">Chongqing University of Posts and Telecommunications</div>
+                <h1 class="register-title">Create your account</h1>
               </div>
             </div>
+            <span class="register-head-chip">
+              <i class="bi bi-shield-check"></i> Secure registration
+            </span>
+          </div>
 
-            <div class="col-lg-7 auth-form-side auth-form-register">
-              <div class="auth-form-inner">
-                <div class="d-lg-none mb-4 text-center">
-                  <div class="brand-badge brand-badge-sm mx-auto mb-3"><i class="bi bi-mortarboard-fill"></i></div>
-                  <div class="small text-muted fw-semibold">Chongqing University of Posts and Telecommunications</div>
+          <div class="register-body">
+            <p class="register-lead">Set up your student account to join courses and mark attendance with face recognition.</p>
+
+            <form id="registerForm" class="auth-form">
+              <div class="register-section">
+                <div class="register-section-title">
+                  <span class="register-step">1</span>
+                  <span>Student details</span>
+                  <span class="register-section-line"></span>
                 </div>
 
-                <div class="mb-4 mb-lg-5">
-                  <h2 class="auth-heading fw-bold mb-2">Create your account</h2>
-                  <p class="text-muted mb-0">Fill in your details below. It only takes a minute.</p>
+                <div class="auth-field">
+                  <div class="input-group input-group-lg">
+                    <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                    <input type="text" class="form-control" id="studentId" placeholder="Student ID" aria-label="Student ID" autocomplete="username" required>
+                  </div>
                 </div>
 
-                <form id="registerForm" class="auth-form">
-                  <div class="auth-field">
-                    <label class="form-label" for="studentId">Student ID</label>
+                <div class="row g-3 auth-field">
+                  <div class="col-md-6">
                     <div class="input-group input-group-lg">
-                      <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
-                      <input type="text" class="form-control" id="studentId" autocomplete="username" required>
+                      <span class="input-group-text"><i class="bi bi-person"></i></span>
+                      <input type="text" class="form-control" id="firstName" placeholder="First Name" aria-label="First Name" autocomplete="given-name" required>
                     </div>
                   </div>
-
-                  <div class="row g-3 auth-field">
-                    <div class="col-md-6">
-                      <label class="form-label" for="firstName">First Name</label>
-                      <div class="input-group input-group-lg">
-                        <span class="input-group-text"><i class="bi bi-person"></i></span>
-                        <input type="text" class="form-control" id="firstName" autocomplete="given-name" required>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <label class="form-label" for="lastName">Last Name</label>
-                      <div class="input-group input-group-lg">
-                        <span class="input-group-text"><i class="bi bi-person"></i></span>
-                        <input type="text" class="form-control" id="lastName" autocomplete="family-name" required>
-                      </div>
+                  <div class="col-md-6">
+                    <div class="input-group input-group-lg">
+                      <span class="input-group-text"><i class="bi bi-person"></i></span>
+                      <input type="text" class="form-control" id="lastName" placeholder="Last Name" aria-label="Last Name" autocomplete="family-name" required>
                     </div>
                   </div>
+                </div>
+              </div>
 
-                  <div class="auth-field">
-                    <label class="form-label" for="password">Password</label>
+              <div class="register-section register-section-last">
+                <div class="register-section-title">
+                  <span class="register-step">2</span>
+                  <span>Account security</span>
+                  <span class="register-section-line"></span>
+                </div>
+
+                <div class="row g-3 auth-field">
+                  <div class="col-md-6">
                     <div class="input-group input-group-lg">
                       <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                      <input type="password" class="form-control" id="password" minlength="4" autocomplete="new-password" required>
+                      <input type="password" class="form-control" id="password" placeholder="Password" aria-label="Password" minlength="4" autocomplete="new-password" required>
                       <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password', this)" aria-label="Show password">
                         <i class="bi bi-eye"></i>
                       </button>
                     </div>
-                    <div class="form-text mt-2">Use at least 4 characters.</div>
                   </div>
-
-                  <div class="auth-field">
-                    <label class="form-label" for="confirmPassword">Confirm Password</label>
+                  <div class="col-md-6">
                     <div class="input-group input-group-lg">
                       <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
-                      <input type="password" class="form-control" id="confirmPassword" autocomplete="new-password" required>
+                      <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm Password" aria-label="Confirm Password" autocomplete="new-password" required>
                     </div>
                   </div>
-
-                  <div id="registerMsg" class="alert py-2 d-none" role="alert"></div>
-
-                  <button type="submit" class="btn btn-primary btn-lg w-100 auth-submit" id="registerBtn">
-                    <span class="btn-text">Create account</span>
-                  </button>
-                </form>
-
-                <div class="auth-switch mt-4 mt-lg-5">
-                  <p class="text-center text-muted mb-0">
-                    Already have an account? <a href="/login" class="fw-semibold text-decoration-none">Sign in</a>
-                  </p>
                 </div>
+                <div class="form-text register-hint">Use at least 4 characters.</div>
               </div>
+
+              <div id="registerMsg" class="alert py-2 d-none" role="alert"></div>
+
+              <button type="submit" class="btn btn-primary btn-lg w-100 auth-submit register-submit" id="registerBtn">
+                <span class="btn-text">Create account</span>
+              </button>
+            </form>
+
+            <div class="register-foot">
+              Already have an account? <a href="/login" class="fw-semibold text-decoration-none">Sign in</a>
             </div>
           </div>
         </div>
-        <p class="text-center text-white-50 small mt-4 mb-0">&copy; Chongqing University of Posts and Telecommunications &middot; Attendance System</p>
+        <p class="text-center text-white-50 small mt-3 mb-0">&copy; Chongqing University of Posts and Telecommunications &middot; Attendance System</p>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="/static/js/camera.js"></script>
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/auth.js?v=20261209c"></script>
 </body>
 </html>
