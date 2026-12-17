@@ -3,551 +3,683 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Admin Dashboard - CQUPT Attendance</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="/static/css/styles.css?v=20261209i" rel="stylesheet">
+  <title>Admin Console · CQUPT Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link href="/static/vendor/bootstrap/css/bootstrap.min.css?v=5.3.3" rel="stylesheet">
+  <link href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3" rel="stylesheet">
+  <link href="/static/css/styles.css?v=20261215" rel="stylesheet">
+  <link href="/static/css/admin.css?v=20261215h" rel="stylesheet">
 </head>
-<body class="portal-body">
-  <nav class="navbar navbar-expand-lg portal-nav sticky-top">
-    <div class="container-fluid px-4">
-      <a class="navbar-brand d-flex align-items-center gap-2" href="/admin-page">
-        <span class="brand-icon-sm admin"><i class="bi bi-shield-lock-fill"></i></span>
-        <span>
-          <span class="d-block fw-bold brand-title">Chongqing University of Posts and Telecommunications</span>
+<body class="admin-body">
+  <div class="adm-shell">
+    <aside class="adm-sidebar" id="admSidebar">
+      <a class="adm-brand" href="/admin-page">
+        <span class="adm-brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
+        <span class="adm-brand-copy">
+          <strong>Admin</strong>
         </span>
       </a>
-      <div class="ms-auto d-flex align-items-center gap-3">
-        <div class="d-none d-md-block text-end">
-          <div class="fw-semibold small">Administrator</div>
-        </div>
-        <div class="avatar-circle admin-avatar">A</div>
-        <button class="btn btn-outline-secondary btn-sm" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
-      </div>
-    </div>
-  </nav>
 
-  <main class="container-fluid px-4 py-4">
-    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
-      <div>
-        <h2 class="fw-bold mb-1">Admin Dashboard</h2>
-        <p class="text-muted mb-0">Manage students, assign courses and monitor face recognition performance.</p>
-      </div>
-      <button class="btn btn-outline-primary" onclick="refreshAll()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
-    </div>
+      <div class="adm-sidebar-status"><span class="live-dot"></span> System online</div>
 
-    <!-- Metrics -->
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-icon bg-primary-soft text-primary"><i class="bi bi-people-fill"></i></div>
-          <div>
-            <div class="metric-label">Registered Students</div>
-            <div class="metric-value" id="mStudents">0</div>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-icon bg-success-soft text-success"><i class="bi bi-journal-check"></i></div>
-          <div>
-            <div class="metric-label">Courses</div>
-            <div class="metric-value" id="mCourses">0</div>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-icon bg-info-soft text-info"><i class="bi bi-camera"></i></div>
-          <div>
-            <div class="metric-label">Face Embeddings</div>
-            <div class="metric-value" id="mEmbeddings">0</div>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-icon bg-warning-soft text-warning"><i class="bi bi-clipboard2-check"></i></div>
-          <div>
-            <div class="metric-label">Attendance Records</div>
-            <div class="metric-value" id="mAttendance">0</div>
-          </div>
-        </div>
-      </div>
-    </div>
+      <div class="adm-sidebar-label">Workspace</div>
+      <nav class="adm-nav" aria-label="Admin sections">
+        <button class="adm-nav-item is-active" type="button" data-section-target="overview">
+          <i class="bi bi-grid-1x2-fill"></i><span>Overview</span>
+        </button>
+        <button class="adm-nav-item" type="button" data-section-target="students">
+          <i class="bi bi-people-fill"></i><span>Students</span>
+          <span class="adm-nav-badge" id="navStudentCount">0</span>
+        </button>
+        <button class="adm-nav-item" type="button" data-section-target="courses">
+          <i class="bi bi-journal-bookmark-fill"></i><span>Courses</span>
+        </button>
+        <button class="adm-nav-item" type="button" data-section-target="sessions">
+          <i class="bi bi-calendar2-week-fill"></i><span>Class sessions</span>
+        </button>
+      </nav>
 
-    <!-- CV metrics -->
-    <div class="row g-3 mb-4">
-      <div class="col-md-6 col-xl-3">
-        <div class="card soft-card h-100">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="text-muted small fw-semibold">Recognition Success Rate</span>
-              <i class="bi bi-bullseye text-success"></i>
-            </div>
-            <div class="h3 fw-bold mb-1" id="mSuccessRate">0%</div>
-            <div class="progress" style="height:8px;"><div class="progress-bar bg-success" id="mSuccessBar" style="width:0%"></div></div>
-            <div class="small text-muted mt-2">Auto-recognized present / total auto records</div>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-xl-3">
-        <div class="card soft-card h-100">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="text-muted small fw-semibold">Average Match Confidence</span>
-              <i class="bi bi-activity text-primary"></i>
-            </div>
-            <div class="h3 fw-bold mb-1" id="mAvgConf">0.0000</div>
-            <div class="small text-muted">Min: <span id="mMinConf">0</span> &middot; Max: <span id="mMaxConf">0</span></div>
-            <div class="small text-muted mt-1">Cosine similarity scores (ArcFace/embedding)</div>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-xl-3">
-        <div class="card soft-card h-100">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="text-muted small fw-semibold">Face Enrollment Coverage</span>
-              <i class="bi bi-person-bounding-box text-info"></i>
-            </div>
-            <div class="h3 fw-bold mb-1" id="mCoverage">0%</div>
-            <div class="progress" style="height:8px;"><div class="progress-bar bg-info" id="mCoverageBar" style="width:0%"></div></div>
-            <div class="small text-muted mt-2"><span id="mEnrolledFaces">0</span> of <span id="mTotalStudents2">0</span> students have face embeddings</div>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-xl-3">
-        <div class="card soft-card h-100">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="text-muted small fw-semibold">Auto Recognition Records</span>
-              <i class="bi bi-cpu text-warning"></i>
-            </div>
-            <div class="h3 fw-bold mb-1" id="mAutoRecords">0</div>
-            <div class="small text-muted">Total sessions: <span id="mSessions">0</span></div>
-            <div class="small text-muted mt-1">Face-based attendance attempts (auto)</div>
-          </div>
-        </div>
-      </div>
-    </div>
+      <div class="adm-sidebar-label adm-sidebar-label-spaced">Quick links</div>
+      <nav class="adm-nav" aria-label="Quick links">
+        <a class="adm-nav-item" href="/attendance-page">
+          <i class="bi bi-clipboard2-data-fill"></i><span>Attendance reports</span>
+          <i class="bi bi-arrow-up-right adm-nav-arrow"></i>
+        </a>
+      </nav>
 
-    <div class="row g-4">
-      <!-- Students & assignment -->
-      <div class="col-xl-8">
-        <div class="card soft-card mb-4">
-          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="adm-sidebar-model" aria-live="polite">
+        <div class="adm-sidebar-model-top"><span>Model</span><i class="bi bi-cpu"></i></div>
+        <strong id="sidebarModel">insightface_buffalo_l</strong>
+        <span id="sidebarThreshold">Threshold 0.45</span>
+      </div>
+
+      <div class="adm-sidebar-footer">
+        <div class="adm-avatar">A</div>
+        <div class="adm-sidebar-user">
+          <strong>{{ user.full_name|default:"Administrator" }}</strong>
+        </div>
+        <button class="adm-icon-btn adm-icon-btn-dark" type="button" onclick="adminLogout()" title="Logout" aria-label="Logout">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </div>
+    </aside>
+
+    <div class="adm-overlay" id="admOverlay"></div>
+
+    <div class="adm-main">
+      <header class="adm-topbar">
+        <button class="adm-menu-btn" id="admMenuBtn" type="button" aria-label="Open navigation">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="adm-heading">
+          <div class="adm-crumb">Admin workspace <span>/</span> <span id="admCrumb">Overview</span></div>
+          <h1 id="admTitle">Dashboard overview</h1>
+        </div>
+        <div class="adm-top-actions">
+          <span class="adm-date-chip"><i class="bi bi-calendar3"></i><span id="admDate">—</span></span>
+          <button class="adm-icon-btn js-refresh" type="button" title="Refresh data" aria-label="Refresh data">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+          <div class="adm-avatar adm-avatar-sm" title="Administrator">A</div>
+        </div>
+      </header>
+
+      <main class="adm-content">
+        <!-- ============================ OVERVIEW ============================ -->
+        <section class="adm-section is-active" id="section-overview" data-section="overview">
+          <div class="ov-hero">
+            <div class="ov-hero-glow ov-hero-glow-a"></div>
+            <div class="ov-hero-glow ov-hero-glow-b"></div>
+
+            <div class="ov-hero-stats" aria-label="Key metrics">
+              <button class="ov-stat is-indigo" type="button" onclick="openStudentList()">
+                <span class="ov-stat-icon"><i class="bi bi-people-fill"></i></span>
+                <span class="ov-stat-body">
+                  <span class="ov-stat-label">Registered students</span>
+                  <strong id="mStudents">0</strong>
+                  <span class="ov-stat-note">Active profiles</span>
+                </span>
+                <i class="bi bi-arrow-up-right ov-stat-arrow"></i>
+              </button>
+              <button class="ov-stat is-emerald" type="button" onclick="switchSection('courses')">
+                <span class="ov-stat-icon"><i class="bi bi-journal-bookmark-fill"></i></span>
+                <span class="ov-stat-body">
+                  <span class="ov-stat-label">Courses</span>
+                  <strong id="mCourses">0</strong>
+                  <span class="ov-stat-note">Across the department</span>
+                </span>
+                <i class="bi bi-arrow-up-right ov-stat-arrow"></i>
+              </button>
+              <button class="ov-stat is-cyan" type="button" onclick="openStudentList()">
+                <span class="ov-stat-icon"><i class="bi bi-person-bounding-box"></i></span>
+                <span class="ov-stat-body">
+                  <span class="ov-stat-label">Face embeddings</span>
+                  <strong id="mEmbeddings">0</strong>
+                  <span class="ov-stat-note">Recognition templates</span>
+                </span>
+                <i class="bi bi-arrow-up-right ov-stat-arrow"></i>
+              </button>
+              <a class="ov-stat is-amber" href="/attendance-page">
+                <span class="ov-stat-icon"><i class="bi bi-clipboard2-check-fill"></i></span>
+                <span class="ov-stat-body">
+                  <span class="ov-stat-label">Attendance records</span>
+                  <strong id="mAttendance">0</strong>
+                  <span class="ov-stat-note">Recorded check-ins</span>
+                </span>
+                <i class="bi bi-arrow-up-right ov-stat-arrow"></i>
+              </a>
+            </div>
+
+            <div class="ov-hero-copy">
+              <span class="ov-eyebrow"><span class="ov-live-dot"></span> System online <span class="ov-eyebrow-sep">/</span> <span id="heroDate">Today</span></span>
+              <h2><span id="greetingText">Good morning</span>,<br>Administrator</h2>
+              <p>Review the biometric attendance pipeline, manage enrolled students, and inspect every metric generated from their recognition trials.</p>
+              <div class="ov-hero-actions">
+                <button class="ov-btn ov-btn-light" type="button" onclick="openStudentList()">
+                  <i class="bi bi-person-lines-fill"></i> View student metrics
+                </button>
+                <a class="ov-btn ov-btn-ghost" href="/attendance-page">
+                  <i class="bi bi-clipboard2-data"></i> Attendance reports
+                </a>
+              </div>
+              <div class="ov-hero-chips">
+                <span><i class="bi bi-person-check"></i> <strong id="heroWithFace">0</strong> <span id="heroWithFaceLabel">students with face</span></span>
+                <span><i class="bi bi-scan"></i> <strong id="heroAttempts">0</strong> <span id="heroAttemptsLabel">recognition attempts</span></span>
+                <span><i class="bi bi-sliders2"></i> threshold <strong id="heroThreshold">0.45</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ov-grid ov-grid-model">
+            <section class="ov-card ov-card-model">
+              <div class="ov-card-head">
+                <div>
+                  <span class="ov-kicker">Live configuration</span>
+                  <h3>Pipeline &amp; thresholds</h3>
+                  <p>Active computer-vision settings used for recognition and attendance decisions.</p>
+                </div>
+                <span class="ov-tag is-live"><span class="ov-live-dot"></span> Active</span>
+              </div>
+              <div id="modelConfig" class="ov-model-list">
+                <div class="ov-empty"><i class="bi bi-hourglass-split"></i> Loading model configuration…</div>
+              </div>
+            </section>
+
+            <section class="ov-card ov-card-info">
+              <div class="ov-card-head">
+                <div>
+                  <span class="ov-kicker">System information</span>
+                  <h3>Recognition model details</h3>
+                  <p>How the face-recognition attendance pipeline works in this system.</p>
+                </div>
+              </div>
+              <div class="ov-info-grid">
+                <div class="ov-info-card is-indigo">
+                  <span class="ov-info-icon"><i class="bi bi-camera-video"></i></span>
+                  <div><strong>Face detection</strong><p>Detects a face in the uploaded or captured image before recognition.</p></div>
+                </div>
+                <div class="ov-info-card is-cyan">
+                  <span class="ov-info-icon"><i class="bi bi-cpu"></i></span>
+                  <div><strong>Embedding extraction</strong><p>Converts the detected face into a numerical embedding vector.</p></div>
+                </div>
+                <div class="ov-info-card is-emerald">
+                  <span class="ov-info-icon"><i class="bi bi-bullseye"></i></span>
+                  <div><strong>Similarity matching</strong><p>Compares embeddings with cosine similarity against enrolled templates.</p></div>
+                </div>
+                <div class="ov-info-card is-amber">
+                  <span class="ov-info-icon"><i class="bi bi-shield-check"></i></span>
+                  <div><strong>Threshold decision</strong><p>A match is accepted only when similarity meets the configured threshold.</p></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="ov-card ov-card-attendance">
+            <div class="ov-card-head">
               <div>
-                <h5 class="fw-bold mb-1"><i class="bi bi-people-fill text-primary me-2"></i>Registered Students</h5>
-                <p class="text-muted small mb-0">View registered students and assign courses.</p>
+                <span class="ov-kicker">Attendance</span>
+                <h3>Attendance by course</h3>
+                <p>Check-ins recorded across all sessions.</p>
+              </div>
+              <a class="ov-link" href="/attendance-page">Full report <i class="bi bi-arrow-up-right"></i></a>
+            </div>
+            <div id="courseStats" class="ov-bars">
+              <div class="ov-empty"><i class="bi bi-bar-chart"></i> Loading course statistics…</div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ============================ STUDENTS ============================ -->
+        <section class="adm-section" id="section-students" data-section="students">
+          <div id="studentListView">
+            <div class="adm-section-head">
+              <div>
+                <span class="adm-kicker">Directory</span>
+                <h2>Registered students</h2>
+                <p>Select a student to open their face photos, recognition attempts, and all metrics calculated for that student.</p>
+              </div>
+              <div class="adm-head-actions">
+                <span class="adm-pill is-muted" id="studentCountPill">0 students</span>
+                <button class="adm-btn adm-btn-outline" id="addStudentBtn" type="button"><i class="bi bi-person-plus"></i> Add student</button>
+                <button class="adm-btn adm-btn-primary js-refresh" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
               </div>
             </div>
-          </div>
-          <div class="card-body px-4 pb-4">
-            <div class="table-responsive">
-              <table class="table align-middle">
-                <thead>
-                  <tr>
-                    <th>Student ID</th>
-                    <th>Name</th>
-                    <th>Face Embeddings</th>
-                    <th>Assigned Courses</th>
-                    <th>Assign Course</th>
-                  </tr>
-                </thead>
-                <tbody id="studentsBody">
-                  <tr><td colspan="5" class="text-muted">Loading...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
 
-        <div class="card soft-card">
-          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-            <h5 class="fw-bold mb-1"><i class="bi bi-clock-history text-primary me-2"></i>Recent Recognition Activity</h5>
-            <p class="text-muted small mb-0">Latest attendance recognition events.</p>
-          </div>
-          <div class="card-body px-4 pb-4">
-            <div class="table-responsive">
-              <table class="table table-sm align-middle mb-0">
-                <thead><tr><th>Date &amp; Time</th><th>Student</th><th>Course</th><th>Status</th><th>Confidence</th><th>Source</th></tr></thead>
-                <tbody id="recentBody">
-                  <tr><td colspan="6" class="text-muted">Loading...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Courses management -->
-      <div class="col-xl-4">
-        <div class="card soft-card mb-4">
-          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-            <h5 class="fw-bold mb-1"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Create Course</h5>
-            <p class="text-muted small mb-0">Add a course that can be assigned to students.</p>
-          </div>
-          <div class="card-body px-4 pb-4">
-            <form id="courseForm">
-              <div class="mb-3">
-                <label class="form-label">Course Code</label>
-                <input type="text" class="form-control" id="courseCode" required>
+            <section class="adm-panel">
+              <div class="adm-table-wrap adm-table-wrap-students">
+                <table class="adm-table adm-table-students">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Face uploads</th>
+                      <th>Recognition attempts</th>
+                      <th>Metrics readiness</th>
+                      <th>Assigned courses</th>
+                      <th>Assign course</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentsBody">
+                    <tr><td colspan="7" class="adm-empty-cell">Loading students…</td></tr>
+                  </tbody>
+                </table>
               </div>
-              <div class="mb-3">
-                <label class="form-label">Course Name</label>
-                <input type="text" class="form-control" id="courseName" required>
+            </section>
+          </div>
+
+          <!-- Student profile: all face metrics and uploads for exactly one student. -->
+          <div id="studentProfileView" class="is-hidden">
+            <div class="adm-profile-toolbar">
+              <button class="adm-btn adm-btn-outline" id="studentProfileBack" type="button">
+                <i class="bi bi-arrow-left"></i> Back to students
+              </button>
+              <div class="adm-profile-toolbar-actions">
+                <span class="adm-pill" id="thresholdPill"><i class="bi bi-sliders2"></i> Threshold 0.45</span>
+                <button class="adm-btn adm-btn-outline js-export-metrics" type="button"><i class="bi bi-download"></i> Export student JSON</button>
+                <button class="adm-btn adm-btn-primary js-refresh" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
               </div>
-              <div id="courseMsg" class="alert py-2 d-none"></div>
-              <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-lg me-1"></i>Create Course</button>
-            </form>
-          </div>
-        </div>
-
-        <div class="card soft-card mb-4">
-          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-            <div class="d-flex justify-content-between align-items-center">
-              <h5 class="fw-bold mb-0"><i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Courses</h5>
-              <span class="badge bg-primary-subtle text-primary" id="courseCount">0</span>
             </div>
-          </div>
-          <div class="card-body px-4 pb-4">
-            <div id="coursesList" class="course-list">
-              <div class="text-muted small">Loading...</div>
-            </div>
-          </div>
-        </div>
 
-        <div class="card soft-card mb-4">
-          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-            <h5 class="fw-bold mb-1"><i class="bi bi-calendar2-week text-primary me-2"></i>Create Class Session</h5>
-            <p class="text-muted small mb-0">Create a session so students can mark attendance for a course.</p>
-          </div>
-          <div class="card-body px-4 pb-4">
-            <form id="sessionForm">
-              <div class="mb-3">
-                <label class="form-label">Course</label>
-                <select class="form-select" id="sessionCourse" required>
-                  <option value="">Select course...</option>
-                </select>
+            <div id="studentProfileHead" class="adm-profile-head">
+              <div class="adm-skeleton adm-skeleton-tall"></div>
+              <div class="adm-skeleton adm-skeleton-line"></div>
+            </div>
+
+            <div id="faceDataNotice" class="adm-notice is-loading">
+              <span class="adm-notice-icon"><i class="bi bi-activity"></i></span>
+              <div><strong>Loading this student's metrics…</strong><p>Reading reference photos, recognition attempts, and pairwise comparisons.</p></div>
+            </div>
+
+            <div id="studentReadiness" class="adm-readiness-panel">
+              <div class="adm-empty-note"><i class="bi bi-list-check"></i> Loading metric readiness…</div>
+            </div>
+
+            <div class="adm-recognition-grid">
+              <section class="adm-panel">
+                <div class="adm-panel-head">
+                  <div>
+                    <span class="adm-kicker">Uploaded by this student</span>
+                    <h3>Student face photo</h3>
+                    <p id="selectedImageSubtitle">Choose a photo from the gallery below.</p>
+                  </div>
+                  <button class="adm-icon-btn" id="openImageBtn" type="button" title="Open full-size image" aria-label="Open full-size image" disabled>
+                    <i class="bi bi-arrows-fullscreen"></i>
+                  </button>
+                </div>
+                <div class="adm-photo-stage" id="selectedImageStage">
+                  <div class="adm-photo-empty"><i class="bi bi-person-bounding-box"></i><span>Select an uploaded photo</span></div>
+                </div>
+                <div class="adm-selected-meta" id="selectedImageMeta">
+                  <span class="adm-empty-note">No photo selected yet.</span>
+                </div>
+              </section>
+
+              <section class="adm-panel">
+                <div class="adm-panel-head">
+                  <div>
+                    <span class="adm-kicker">Image health</span>
+                    <h3>Quality &amp; embedding</h3>
+                    <p>Capture quality and vector information for the selected upload.</p>
+                  </div>
+                  <span class="adm-chip" id="selectedStatusPill">Waiting</span>
+                </div>
+                <div class="adm-quality-hero" id="qualityHero">
+                  <div class="adm-quality-ring" id="qualityRing" style="--score:0"><strong>—</strong></div>
+                  <div class="adm-quality-copy">
+                    <span>Image quality</span>
+                    <strong id="qualityLabel">No photo selected</strong>
+                    <small>Sharpness, exposure, contrast and resolution.</small>
+                  </div>
+                </div>
+                <div class="adm-mini-grid" id="qualityMetrics">
+                  <div class="adm-mini-card"><span>Sharpness</span><strong>—</strong></div>
+                  <div class="adm-mini-card"><span>Brightness</span><strong>—</strong></div>
+                  <div class="adm-mini-card"><span>Contrast</span><strong>—</strong></div>
+                  <div class="adm-mini-card"><span>Face box</span><strong>—</strong></div>
+                  <div class="adm-mini-card"><span>Embedding</span><strong>—</strong></div>
+                  <div class="adm-mini-card"><span>Inference</span><strong>—</strong></div>
+                </div>
+                <div class="adm-inset adm-nearest-wrap">
+                  <div class="adm-inset-head"><span>Nearest matches</span><span class="adm-muted">cosine similarity</span></div>
+                  <div id="nearestMatches">
+                    <div class="adm-empty-note">Select an embedded photo to inspect matches.</div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <section class="adm-panel adm-gallery-panel">
+              <div class="adm-panel-head">
+                <div>
+                  <span class="adm-kicker">Gallery</span>
+                  <h3>Photos uploaded by this student <span class="adm-count-badge" id="galleryCount">0</span></h3>
+                  <p>Only photos from this student's folder are shown and measured here.</p>
+                </div>
+                <div class="adm-gallery-filters">
+                  <label class="adm-search">
+                    <i class="bi bi-search"></i>
+                    <input type="search" id="gallerySearch" placeholder="Search by file name…" autocomplete="off">
+                  </label>
+                  <label class="adm-switch">
+                    <input type="checkbox" id="galleryEmbeddedOnly">
+                    <span class="adm-switch-track"></span>
+                    <span>Embedded only</span>
+                  </label>
+                </div>
               </div>
-              <div class="mb-3">
-                <label class="form-label">Session Date</label>
-                <input type="date" class="form-control" id="sessionDate">
+              <div id="faceGallery" class="adm-gallery">
+                <div class="adm-gallery-skeleton"></div>
+                <div class="adm-gallery-skeleton"></div>
+                <div class="adm-gallery-skeleton"></div>
+                <div class="adm-gallery-skeleton"></div>
               </div>
-              <div id="sessionMsg" class="alert py-2 d-none"></div>
-              <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-plus-lg me-1"></i>Create Session</button>
-            </form>
-            <div class="mt-3">
-              <div class="small fw-semibold mb-2">Recent Sessions</div>
-              <div id="sessionsList" class="small text-muted">Loading...</div>
+              <div class="adm-gallery-meta-line" id="galleryMeta"></div>
+            </section>
+
+            <div class="adm-section-head is-sub">
+              <div>
+                <span class="adm-kicker">Verification</span>
+                <h2>Metrics for this student</h2>
+                <p>Genuine trials use this student's own references and recognition attempts; impostor trials compare them with other students and a clearly labelled external evaluation cohort.</p>
+              </div>
+              <span class="adm-pill is-muted" id="samplePairsPill">0 genuine · 0 impostor trials</span>
             </div>
-          </div>
-        </div>
 
-        <div class="card soft-card mb-4">
-          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-            <h5 class="fw-bold mb-1"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Attendance by Course</h5>
-          </div>
-          <div class="card-body px-4 pb-4">
-            <div id="courseStats" class="small text-muted">Loading...</div>
-          </div>
-        </div>
+            <div class="adm-metric-grid" id="verificationMetricGrid">
+              <div class="adm-metric-card is-skeleton"></div>
+              <div class="adm-metric-card is-skeleton"></div>
+              <div class="adm-metric-card is-skeleton"></div>
+              <div class="adm-metric-card is-skeleton"></div>
+              <div class="adm-metric-card is-skeleton"></div>
+              <div class="adm-metric-card is-skeleton"></div>
+              <div class="adm-metric-card is-skeleton"></div>
+              <div class="adm-metric-card is-skeleton"></div>
+            </div>
 
-        <div class="card soft-card">
-          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
-            <h5 class="fw-bold mb-1"><i class="bi bi-cpu-fill text-primary me-2"></i>CV Model & Thresholds</h5>
-            <p class="text-muted small mb-0">Current face recognition configuration.</p>
+            <div class="adm-grid adm-grid-12">
+              <section class="adm-panel adm-span-7">
+                <div class="adm-panel-head">
+                  <div>
+                    <span class="adm-kicker">Curve</span>
+                    <h3>FAR / FRR vs threshold</h3>
+                    <p>The equal-error point shows where both error rates meet for this student.</p>
+                  </div>
+                  <span class="adm-chip" id="eerChip">EER —</span>
+                </div>
+                <div class="adm-chart" id="farFrrChart">
+                  <div class="adm-chart-empty"><i class="bi bi-graph-down"></i><span>Not enough genuine and impostor trials for this student yet.</span></div>
+                </div>
+                <div class="adm-chart-legend">
+                  <span><i class="adm-legend-dot is-far"></i> FAR</span>
+                  <span><i class="adm-legend-dot is-frr"></i> FRR</span>
+                  <span><i class="adm-legend-dot is-threshold"></i> Active threshold</span>
+                </div>
+              </section>
+              <section class="adm-panel adm-span-5">
+                <div class="adm-panel-head">
+                  <div>
+                    <span class="adm-kicker">Discrimination</span>
+                    <h3>ROC curve</h3>
+                    <p>True acceptance against false acceptance for this student.</p>
+                  </div>
+                  <span class="adm-chip" id="aucChip">AUC —</span>
+                </div>
+                <div class="adm-chart" id="rocChart">
+                  <div class="adm-chart-empty"><i class="bi bi-graph-up"></i><span>Not enough genuine and impostor trials for this student yet.</span></div>
+                </div>
+                <div class="adm-chart-legend">
+                  <span><i class="adm-legend-dot is-roc"></i> ROC curve</span>
+                  <span><i class="adm-legend-dot is-chance"></i> Chance</span>
+                </div>
+              </section>
+            </div>
+
+            <section class="adm-panel">
+              <div class="adm-panel-head">
+                <div>
+                  <span class="adm-kicker">Recognition history</span>
+                  <h3>Recognition attempts by this student <span class="adm-count-badge" id="attemptsCount">0</span></h3>
+                  <p>Scores stored at recognition time. Legacy checks without a saved frame are marked so they are not mistaken for missing calculations.</p>
+                </div>
+                <span class="adm-chip is-muted" id="attemptsSummary">No attempts</span>
+              </div>
+              <div class="adm-table-wrap adm-table-wrap-attempts">
+                <table class="adm-table adm-attempt-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Session</th>
+                      <th>Status</th>
+                      <th>Own similarity</th>
+                      <th>Closest other</th>
+                      <th>Margin</th>
+                      <th>Capture</th>
+                      <th>Attendance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attemptsBody">
+                    <tr><td colspan="8" class="adm-empty-cell">Loading recognition attempts…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <div class="adm-grid adm-grid-12">
+              <section class="adm-panel adm-span-7">
+                <div class="adm-panel-head">
+                  <div>
+                    <span class="adm-kicker">Capture</span>
+                    <h3>Detection &amp; image quality</h3>
+                    <p>Measured from this student's uploaded and portal images.</p>
+                  </div>
+                </div>
+                <div id="detectionMetrics" class="adm-stat-tiles">
+                  <div class="adm-empty-note">Loading detection metrics…</div>
+                </div>
+              </section>
+              <section class="adm-panel adm-span-5">
+                <div class="adm-panel-head">
+                  <div>
+                    <span class="adm-kicker">Identification</span>
+                    <h3>Ranking &amp; compute</h3>
+                    <p>This student's rank-1/rank-5 probes and runtime estimates.</p>
+                  </div>
+                </div>
+                <div id="systemMetrics" class="adm-stat-tiles">
+                  <div class="adm-empty-note">Loading identification metrics…</div>
+                </div>
+              </section>
+            </div>
+
+            <section class="adm-panel adm-cohort-panel">
+              <div class="adm-panel-head">
+                <div>
+                  <span class="adm-kicker">Impostor evidence</span>
+                  <h3>External evaluation cohort</h3>
+                  <p>External faces used only for different-identity comparisons and rank candidates, including the public benchmark cohort and second identities uploaded for this student. They are not students, are not enrolled, and never affect attendance.</p>
+                </div>
+                <span class="adm-chip is-muted" id="evaluationCohortCount">0 identities</span>
+              </div>
+              <div class="adm-cohort-list" id="evaluationCohortList">
+                <div class="adm-empty-note">Loading external identities…</div>
+              </div>
+              <div class="adm-cohort-upload">
+                <div class="adm-cohort-upload-head">
+                  <strong>Upload a second identity</strong>
+                  <span>It is used only for this student's calculations, never as a reference photo.</span>
+                </div>
+                <form id="comparisonIdentityForm" class="adm-cohort-form">
+                  <div class="adm-cohort-field">
+                    <label for="comparisonIdentityLabel">Label (optional)</label>
+                    <input type="text" id="comparisonIdentityLabel" maxlength="60" placeholder="e.g. classmate 1">
+                  </div>
+                  <div class="adm-cohort-field">
+                    <label for="comparisonIdentityFile">Photo of a different person</label>
+                    <input type="file" id="comparisonIdentityFile" accept="image/jpeg,image/jfif,image/png" required>
+                  </div>
+                  <button class="adm-btn adm-btn-primary" type="submit">
+                    <i class="bi bi-person-plus"></i> Upload second identity
+                  </button>
+                </form>
+                <div class="adm-mini-note mt-2" id="comparisonIdentityMsg"></div>
+                <div class="adm-comparison-list" id="studentComparisonList"></div>
+              </div>
+            </section>
+
+            <section class="adm-panel">
+              <div class="adm-panel-head">
+                <div>
+                  <span class="adm-kicker">Reference</span>
+                  <h3>Metric catalogue for this student</h3>
+                  <p>Every metric, its definition, and whether this student currently has enough evidence for it.</p>
+                </div>
+                <span class="adm-chip is-muted">Computed where evidence allows</span>
+              </div>
+              <div id="metricCatalogue">
+                <div class="adm-empty-note"><i class="bi bi-table"></i> Loading metric catalogue…</div>
+              </div>
+            </section>
           </div>
-          <div class="card-body px-4 pb-4">
-            <div id="modelConfig" class="small text-muted">Loading...</div>
-            <hr>
-            <div class="small fw-semibold mb-2">Confidence Distribution</div>
-            <div id="confDist" class="small text-muted">Loading...</div>
+        </section>
+
+        <!-- ============================= COURSES ============================= -->
+        <section class="adm-section" id="section-courses" data-section="courses">
+          <div class="adm-section-head">
+            <div>
+              <span class="adm-kicker">Academic setup</span>
+              <h2>Courses</h2>
+              <p>Create courses and keep student enrolments organised.</p>
+            </div>
+            <span class="adm-pill is-muted" id="courseCount">0 courses</span>
           </div>
+
+          <div class="adm-grid adm-grid-12">
+            <section class="adm-panel adm-span-5">
+              <div class="adm-panel-head">
+                <div>
+                  <span class="adm-kicker">New</span>
+                  <h3>Create a course</h3>
+                  <p>Students can be assigned after the course is created.</p>
+                </div>
+              </div>
+              <form id="courseForm" class="adm-form">
+                <div class="mb-3">
+                  <label class="form-label" for="courseCode">Course code</label>
+                  <input type="text" class="form-control" id="courseCode" placeholder="e.g. CS250" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="courseName">Course name</label>
+                  <input type="text" class="form-control" id="courseName" placeholder="e.g. Computer Vision" required>
+                </div>
+                <div id="courseMsg" class="alert py-2 d-none"></div>
+                <button type="submit" class="adm-btn adm-btn-primary w-100"><i class="bi bi-plus-lg"></i> Create course</button>
+              </form>
+            </section>
+
+            <section class="adm-panel adm-span-7">
+              <div class="adm-panel-head">
+                <div>
+                  <span class="adm-kicker">Catalogue</span>
+                  <h3>Active courses</h3>
+                  <p>Each course can contain multiple class sessions.</p>
+                </div>
+              </div>
+              <div id="coursesList" class="adm-course-list">
+                <div class="adm-empty-note">Loading courses…</div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ============================= SESSIONS ============================= -->
+        <section class="adm-section" id="section-sessions" data-section="sessions">
+          <div class="adm-section-head">
+            <div>
+              <span class="adm-kicker">Timetable</span>
+              <h2>Class sessions</h2>
+              <p>Open a session before students check in with their face.</p>
+            </div>
+            <span class="adm-pill is-muted" id="sessionCountPill">0 sessions</span>
+          </div>
+
+          <div class="adm-grid adm-grid-12">
+            <section class="adm-panel adm-span-5">
+              <div class="adm-panel-head">
+                <div>
+                  <span class="adm-kicker">New</span>
+                  <h3>Create a class session</h3>
+                  <p>Leave the date blank to use today.</p>
+                </div>
+              </div>
+              <form id="sessionForm" class="adm-form">
+                <div class="mb-3">
+                  <label class="form-label" for="sessionCourse">Course</label>
+                  <select class="form-select" id="sessionCourse" required>
+                    <option value="">Select course…</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="sessionDate">Session date</label>
+                  <input type="date" class="form-control" id="sessionDate">
+                </div>
+                <div id="sessionMsg" class="alert py-2 d-none"></div>
+                <button type="submit" class="adm-btn adm-btn-primary w-100"><i class="bi bi-plus-lg"></i> Create session</button>
+              </form>
+            </section>
+
+            <section class="adm-panel adm-span-7">
+              <div class="adm-panel-head">
+                <div>
+                  <span class="adm-kicker">Schedule</span>
+                  <h3>Recent sessions</h3>
+                  <p>Newest sessions are shown first. Close a session when attendance is complete.</p>
+                </div>
+              </div>
+              <div id="sessionsList" class="adm-session-list">
+                <div class="adm-empty-note">Loading sessions…</div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="adm-footer">
+        <span>Chongqing University of Posts and Telecommunications · Classroom Attendance System</span>
+        <span class="adm-footer-muted">Per-student biometric evaluation</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="modal fade adm-modal" id="imageLightbox" tabindex="-1" aria-labelledby="imageLightboxLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content">
+        <div class="adm-lightbox-bar">
+          <span id="imageLightboxLabel">Student face photo</span>
+          <button type="button" class="adm-icon-btn" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="adm-lightbox-body">
+          <img id="lightboxImage" src="" alt="Student face upload">
         </div>
       </div>
     </div>
-  </main>
+  </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    let coursesCache = [];
-
-    async function api(path, options = {}) {
-      const res = await fetch(path, { headers: { 'Accept': 'application/json', ...(options.headers || {}) }, ...options });
-      const ct = res.headers.get('content-type') || '';
-      const data = ct.includes('application/json') ? await res.json() : await res.text();
-      if (!res.ok) throw new Error((data && data.detail) || (typeof data === 'string' ? data : 'Request failed'));
-      return data;
-    }
-    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-    function fmtDateTime(iso) {
-      if (!iso) return '-';
-      const d = new Date(iso);
-      if (isNaN(d.getTime())) return iso;
-      return d.toLocaleString(undefined, {
-        year: 'numeric', month: 'short', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', second: '2-digit',
-      });
-    }
-
-    async function logout() {
-      await fetch('/auth/logout', { method: 'POST' });
-      window.location.href = '/login';
-    }
-
-    function showMsg(id, text, type) {
-      const el = document.getElementById(id);
-      el.textContent = text;
-      el.className = `alert py-2 ${text ? '' : 'd-none'} ${type === 'success' ? 'alert-success' : 'alert-danger'}`;
-    }
-
-    async function loadMetrics() {
-      try {
-        const m = await api('/admin/metrics');
-        document.getElementById('mStudents').textContent = m.total_students;
-        document.getElementById('mCourses').textContent = m.total_courses;
-        document.getElementById('mEmbeddings').textContent = m.total_embeddings;
-        document.getElementById('mAttendance').textContent = m.total_attendance_records;
-        document.getElementById('mSuccessRate').textContent = m.recognition_success_rate + '%';
-        document.getElementById('mSuccessBar').style.width = Math.min(100, m.recognition_success_rate) + '%';
-        document.getElementById('mAvgConf').textContent = Number(m.avg_confidence).toFixed(4);
-        document.getElementById('mMinConf').textContent = Number(m.min_confidence).toFixed(4);
-        document.getElementById('mMaxConf').textContent = Number(m.max_confidence).toFixed(4);
-        document.getElementById('mCoverage').textContent = m.face_enrollment_coverage + '%';
-        document.getElementById('mCoverageBar').style.width = Math.min(100, m.face_enrollment_coverage) + '%';
-        document.getElementById('mEnrolledFaces').textContent = m.students_with_face_enrolled;
-        document.getElementById('mTotalStudents2').textContent = m.total_students;
-        document.getElementById('mAutoRecords').textContent = m.auto_recognition_records;
-        document.getElementById('mSessions').textContent = m.total_sessions;
-
-        const recentBody = document.getElementById('recentBody');
-        if (!m.recent_recognitions.length) {
-          recentBody.innerHTML = '<tr><td colspan="6" class="text-muted">No recognition activity yet.</td></tr>';
-        } else {
-          recentBody.innerHTML = m.recent_recognitions.map(r => {
-            const statusCls = r.status === 'Present' ? 'bg-success' : (r.status === 'Late' ? 'bg-warning text-dark' : 'bg-secondary');
-            const conf = r.confidence != null ? Number(r.confidence).toFixed(3) : '-';
-            const time = fmtDateTime(r.timestamp);
-            return `<tr>
-              <td class="small">${esc(time)}</td>
-              <td class="small">${esc(r.student_name)} <span class="text-muted">(${esc(r.student_id)})</span></td>
-              <td class="small">${esc(r.course_code)}</td>
-              <td><span class="badge ${statusCls}">${esc(r.status)}</span></td>
-              <td class="small">${conf}</td>
-              <td class="small">${esc(r.source)}</td>
-            </tr>`;
-          }).join('');
-        }
-
-        const statsEl = document.getElementById('courseStats');
-        if (!m.course_attendance.length) {
-          statsEl.innerHTML = '<span class="text-muted">No course attendance data yet.</span>';
-        } else {
-          const max = Math.max(...m.course_attendance.map(x => x.attendance_count), 1);
-          statsEl.innerHTML = m.course_attendance.map(c => `
-            <div class="mb-2">
-              <div class="d-flex justify-content-between"><span class="fw-semibold">${esc(c.course_code)}</span><span class="text-muted">${c.attendance_count}</span></div>
-              <div class="progress" style="height:6px;"><div class="progress-bar" style="width:${(c.attendance_count/max)*100}%"></div></div>
-              <div class="text-muted" style="font-size:0.75rem;">${esc(c.course_name)}</div>
-            </div>
-          `).join('');
-        }
-
-        // Model config
-        const cfg = m.model_config || {};
-        document.getElementById('modelConfig').innerHTML = `
-          <div class="d-flex justify-content-between py-1 border-bottom"><span>Recognition model</span><span class="fw-semibold">${esc(cfg.recognition_model || '-')}</span></div>
-          <div class="d-flex justify-content-between py-1 border-bottom"><span>Detection model</span><span class="fw-semibold">${esc(cfg.detection_model || '-')}</span></div>
-          <div class="d-flex justify-content-between py-1 border-bottom"><span>Similarity threshold</span><span class="fw-semibold">${esc(cfg.similarity_threshold)}</span></div>
-          <div class="d-flex justify-content-between py-1 border-bottom"><span>Min face size</span><span class="fw-semibold">${esc(cfg.min_face_size)} px</span></div>
-          <div class="d-flex justify-content-between py-1"><span>Duplicate window</span><span class="fw-semibold">${esc(cfg.duplicate_window_minutes)} min</span></div>
-        `;
-
-        // Confidence distribution
-        const dist = m.confidence_distribution || {};
-        const totalDist = Object.values(dist).reduce((a,b)=>a+b,0) || 1;
-        const colors = { "0.0-0.4":"bg-danger", "0.4-0.6":"bg-warning", "0.6-0.8":"bg-info", "0.8-1.0":"bg-success" };
-        document.getElementById('confDist').innerHTML = Object.entries(dist).map(([k,v]) => `
-          <div class="mb-2">
-            <div class="d-flex justify-content-between"><span>${esc(k)}</span><span class="text-muted">${v}</span></div>
-            <div class="progress" style="height:6px;"><div class="progress-bar ${colors[k]||'bg-primary'}" style="width:${(v/totalDist)*100}%"></div></div>
+  <!-- Upload reference photo -->
+  <div class="modal fade adm-modal" id="uploadFaceModal" tabindex="-1" aria-labelledby="uploadFaceTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <span class="adm-kicker">Face enrolment</span>
+            <h5 class="modal-title" id="uploadFaceTitle">Upload a reference photo</h5>
           </div>
-        `).join('');
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    async function loadCourses() {
-      try {
-        coursesCache = await api('/admin/courses');
-        document.getElementById('courseCount').textContent = coursesCache.length;
-        const container = document.getElementById('coursesList');
-        if (!coursesCache.length) {
-          container.innerHTML = '<div class="text-muted small">No courses created yet.</div>';
-        } else {
-          container.innerHTML = coursesCache.map(c => `
-            <div class="course-item">
-              <div class="course-icon"><i class="bi bi-book"></i></div>
-              <div class="flex-grow-1">
-                <div class="fw-semibold">${esc(c.course_name)}</div>
-                <div class="text-muted small">${esc(c.course_code)} &middot; ${c.enrolled_students} student(s)</div>
-              </div>
-              <button class="btn btn-sm btn-outline-danger" onclick="deleteCourse(${c.id})" title="Delete"><i class="bi bi-trash"></i></button>
-            </div>
-          `).join('');
-        }
-        // populate session course select
-        const sel = document.getElementById('sessionCourse');
-        if (sel) {
-          const current = sel.value;
-          sel.innerHTML = '<option value="">Select course...</option>' + coursesCache.map(c => `<option value="${c.id}">${esc(c.course_code)} - ${esc(c.course_name)}</option>`).join('');
-          sel.value = current;
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    async function loadStudents() {
-      const tbody = document.getElementById('studentsBody');
-      try {
-        const students = await api('/admin/students');
-        if (!students.length) {
-          tbody.innerHTML = '<tr><td colspan="5" class="text-muted">No students registered yet.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = students.map(s => {
-          const courseBadges = (s.courses || []).map(c =>
-            `<span class="badge bg-light text-dark border me-1 mb-1">${esc(c.course_code)} <button type="button" class="btn-close btn-close-sm ms-1" style="font-size:0.55rem;" onclick="unassignCourse('${esc(s.student_id)}', ${c.id})"></button></span>`
-          ).join('') || '<span class="text-muted small">None</span>';
-
-          const options = ['<option value="">Assign course...</option>']
-            .concat(coursesCache.map(c => `<option value="${c.id}">${esc(c.course_code)} - ${esc(c.course_name)}</option>`))
-            .join('');
-
-          return `<tr>
-            <td><span class="fw-semibold">${esc(s.student_id)}</span></td>
-            <td>${esc(s.full_name || ((s.first_name||'') + ' ' + (s.last_name||'')))}</td>
-            <td>
-              <span class="badge ${s.embeddings_count > 0 ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">
-                ${s.embeddings_count} embedding(s)
-              </span>
-            </td>
-            <td>${courseBadges}</td>
-            <td>
-              <div class="d-flex gap-2">
-                <select class="form-select form-select-sm" id="assign-${esc(s.student_id)}" style="max-width:220px;">${options}</select>
-                <button class="btn btn-sm btn-primary" onclick="assignCourse('${esc(s.student_id)}')">Assign</button>
-              </div>
-            </td>
-          </tr>`;
-        }).join('');
-      } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-danger">${esc(e.message)}</td></tr>`;
-      }
-    }
-
-    async function assignCourse(studentCode) {
-      const sel = document.getElementById(`assign-${studentCode}`);
-      const courseId = Number(sel.value);
-      if (!courseId) return;
-      try {
-        await api('/admin/enrollments', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ student_code: studentCode, course_id: courseId })
-        });
-        await refreshAll();
-      } catch (e) {
-        alert(e.message);
-      }
-    }
-
-    async function unassignCourse(studentCode, courseId) {
-      if (!confirm('Remove this course assignment?')) return;
-      try {
-        await api(`/admin/enrollments?student_code=${encodeURIComponent(studentCode)}&course_id=${courseId}`, { method: 'DELETE' });
-        await refreshAll();
-      } catch (e) {
-        alert(e.message);
-      }
-    }
-
-    async function deleteCourse(courseId) {
-      if (!confirm('Delete this course? This will also remove related sessions/enrollments.')) return;
-      try {
-        await api(`/admin/courses/${courseId}`, { method: 'DELETE' });
-        await refreshAll();
-      } catch (e) {
-        alert(e.message);
-      }
-    }
-
-    document.getElementById('courseForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      showMsg('courseMsg', '', '');
-      try {
-        await api('/admin/courses', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            course_code: document.getElementById('courseCode').value.trim(),
-            course_name: document.getElementById('courseName').value.trim()
-          })
-        });
-        showMsg('courseMsg', 'Course created successfully.', 'success');
-        e.target.reset();
-        await refreshAll();
-      } catch (err) {
-        showMsg('courseMsg', err.message, 'error');
-      }
-    });
-
-    async function loadSessions() {
-      const el = document.getElementById('sessionsList');
-      try {
-        const sessions = await api('/sessions/');
-        if (!sessions.length) { el.innerHTML = '<span class="text-muted">No sessions yet.</span>'; return; }
-        el.innerHTML = sessions.slice(0, 8).map(s => `
-          <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
-            <span>#${s.id} · Course ${s.course_id} · ${esc(s.session_date)}</span>
-            <span class="badge ${s.status === 'open' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">${esc(s.status)}</span>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="adminFaceUploadForm">
+          <div class="modal-body">
+            <input type="hidden" id="uploadFaceStudentCode">
+            <div class="adm-upload-target" id="uploadFaceTarget">Student</div>
+            <label class="form-label" for="uploadFaceFile">JPEG or PNG photo</label>
+            <input type="file" class="form-control" id="uploadFaceFile" accept="image/jpeg,image/png" required>
+            <div class="form-text">Use a clear, front-facing photo. Each upload adds another reference embedding.</div>
+            <div id="uploadFaceMsg" class="alert py-2 d-none mt-3 mb-0"></div>
           </div>
-        `).join('');
-      } catch (e) { el.innerHTML = `<span class="text-danger">${esc(e.message)}</span>`; }
-    }
+          <div class="modal-footer">
+            <button type="button" class="adm-btn adm-btn-outline" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="adm-btn adm-btn-primary"><i class="bi bi-cloud-arrow-up"></i> Upload &amp; extract</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 
-    document.getElementById('sessionForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      showMsg('sessionMsg', '', '');
-      try {
-        await api('/sessions/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            course_id: Number(document.getElementById('sessionCourse').value),
-            session_date: document.getElementById('sessionDate').value || null
-          })
-        });
-        showMsg('sessionMsg', 'Session created.', 'success');
-        document.getElementById('sessionDate').value = '';
-        loadSessions();
-      } catch (err) {
-        showMsg('sessionMsg', err.message, 'error');
-      }
-    });
+  <div class="adm-toast-wrap" id="admToastWrap" aria-live="polite" aria-atomic="true"></div>
 
-    async function refreshAll() {
-      await loadCourses();
-      await Promise.all([loadMetrics(), loadStudents(), loadSessions()]);
-    }
-
-    refreshAll();
-  </script>
+  <script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js?v=5.3.3"></script>
+  <script src="/static/js/admin.js?v=20261215l"></script>
 </body>
 </html>

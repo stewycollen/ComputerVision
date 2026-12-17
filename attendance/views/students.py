@@ -24,7 +24,7 @@ def student_to_dict(student: Student) -> dict:
 @csrf_exempt
 def students_collection(request):
     if request.method == "GET":
-        students = Student.objects.order_by("-created_at")
+        students = Student.objects.filter(is_active=True).order_by("-created_at")
         return json_response([student_to_dict(s) for s in students])
 
     if request.method == "POST":

@@ -1,4 +1,6 @@
 """Helpers for storing uploaded face images and extracting embeddings."""
+import json
+import time
 from pathlib import Path
 
 import cv2
@@ -7,6 +9,7 @@ from django.conf import settings
 
 from attendance.models import FaceEmbedding, Student
 from attendance.services.face_engine import face_engine
+from attendance.services.image_quality import analyse_image
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png"}
 
@@ -49,7 +52,14 @@ def store_face_image(uploaded_file, student: Student) -> dict:
     with open(save_path, "wb") as fh:
         fh.write(data)
 
-    embedding = face_engine.extract_embedding(image)
+    started = time.perf_counter()
+    faces = face_engine.detect_and_extract(image)
+    faces.sort(key=lambda d: d.box[2] * d.box[3], reverse=True)
+    face = faces[0] if faces else None
+    inference_ms = (time.perf_counter() - started) * 1000.0
+    embedding = face.embedding if face is not None else None
+    quality = analyse_image(image, box=face.box if face is not None else None)
+
     record = None
     if embedding is not None:
         record = FaceEmbedding.objects.create(
@@ -57,6 +67,15 @@ def store_face_image(uploaded_file, student: Student) -> dict:
             model_version=settings.RECOGNITION_MODEL,
             embedding=face_engine.embedding_to_json(embedding),
             image_path=str(save_path),
+            detection_score=float(face.score) if face is not None else None,
+            face_box=json.dumps([int(v) for v in face.box]) if face is not None else None,
+            quality_score=quality.get("quality_score"),
+            blur_score=quality.get("blur_variance"),
+            brightness=quality.get("brightness"),
+            contrast=quality.get("contrast"),
+            image_width=quality.get("width"),
+            image_height=quality.get("height"),
+            inference_ms=round(inference_ms, 2),
         )
 
     return {
@@ -65,4 +84,6 @@ def store_face_image(uploaded_file, student: Student) -> dict:
         "embedding": embedding,
         "record": record,
         "embedding_saved": embedding is not None,
+        "quality": quality,
+        "inference_ms": round(inference_ms, 2),
     }

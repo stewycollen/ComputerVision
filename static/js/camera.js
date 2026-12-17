@@ -1,4 +1,4 @@
-/* Camera helpers shared by the live attendance page and the student portal.
+/* Camera helpers shared by the student attendance page and the student portal.
  *
  * Browsers only expose getUserMedia on secure origins (HTTPS or localhost),
  * and the exact error differs per browser. These helpers turn the raw DOM

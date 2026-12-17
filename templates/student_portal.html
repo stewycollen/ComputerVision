@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Student Portal - CQUPT Attendance</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/static/vendor/bootstrap/css/bootstrap.min.css?v=5.3.3" rel="stylesheet">
+  <link href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3" rel="stylesheet">
   <link href="/static/css/styles.css?v=20261209i" rel="stylesheet">
 </head>
 <body class="portal-body">
@@ -158,11 +158,51 @@
             <div id="faceUploadMsg" class="small mt-2 text-muted"></div>
           </div>
         </div>
+
+        <div class="card soft-card portal-card mt-3" id="secondIdentityCard">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="section-icon"><i class="bi bi-people-fill"></i></span>
+                <div>
+                  <h5 class="fw-bold mb-0">Second Identity for Metrics</h5>
+                  <div class="text-muted small">Used only to calculate false-acceptance and impostor scores.</div>
+                </div>
+              </div>
+              <span id="comparisonStatusBadge" class="badge bg-secondary">Checking...</span>
+            </div>
+            <div class="alert alert-light border small py-2 px-3 mb-3">
+              <i class="bi bi-info-circle me-1"></i>
+              Upload a photo of a <strong>different person</strong>. It is not added to your face profile,
+              cannot mark attendance, and is never used as your own reference photo.
+            </div>
+            <form id="comparisonUploadForm">
+              <label class="form-label fw-semibold small" for="comparisonLabel">Label (optional)</label>
+              <input type="text" class="form-control form-control-sm mb-1" id="comparisonLabel" maxlength="60" placeholder="e.g. classmate 1">
+              <div class="form-text mb-2">Use the same label for another photo of the same person.</div>
+              <label class="form-label fw-semibold small" for="comparisonFile">Second face photo (JPEG, JFIF or PNG)</label>
+              <input type="file" class="form-control form-control-sm mb-2" id="comparisonFile" accept="image/jpeg,image/jfif,image/png" required>
+              <button type="submit" class="btn btn-outline-primary w-100">
+                <i class="bi bi-person-plus me-1"></i>Upload Second Identity
+              </button>
+            </form>
+            <div id="comparisonUploadMsg" class="small mt-2 text-muted"></div>
+            <div class="mt-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-semibold">Uploaded second identities</span>
+                <span class="badge bg-light text-dark" id="comparisonCount">0</span>
+              </div>
+              <div id="comparisonList">
+                <div class="text-muted small">Loading...</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js?v=5.3.3"></script>
   <script>
     async function api(path, options = {}) {
       const res = await fetch(path, { headers: { 'Accept': 'application/json', ...(options.headers || {}) }, ...options });
@@ -285,6 +325,99 @@
         msg.textContent = res.message + (res.note ? ' ' + res.note : '');
         fileInput.value = '';
         loadFaceStatus();
+        loadComparisonIdentities();
+      } catch (err) {
+        msg.className = 'small mt-2 text-danger';
+        msg.textContent = err.message;
+      }
+    });
+
+    async function loadComparisonIdentities() {
+      const badge = document.getElementById('comparisonStatusBadge');
+      const list = document.getElementById('comparisonList');
+      const count = document.getElementById('comparisonCount');
+      try {
+        const data = await api('/portal/comparison-identities');
+        count.textContent = data.count;
+        if (data.metrics_ready) {
+          badge.className = 'badge bg-success';
+          badge.textContent = 'Metrics ready';
+        } else if (data.count && !data.reference_embeddings) {
+          badge.className = 'badge bg-warning text-dark';
+          badge.textContent = 'Add your face first';
+        } else if (data.count) {
+          badge.className = 'badge bg-info text-dark';
+          badge.textContent = 'Uploaded';
+        } else {
+          badge.className = 'badge bg-warning text-dark';
+          badge.textContent = 'No second identity';
+        }
+
+        if (!data.items.length) {
+          list.innerHTML = '<div class="text-muted small border rounded-3 p-3 text-center">'
+            + '<i class="bi bi-person-plus me-1"></i>No second identity uploaded yet. '
+            + 'One clear photo is enough to start the calculation.</div>';
+          return;
+        }
+
+        list.innerHTML = data.items.map((item) => `
+          <div class="d-flex align-items-center gap-2 border-top py-2">
+            <img src="${esc(item.image_url)}" alt="${esc(item.display_name)}" loading="lazy"
+                 style="width:46px;height:46px;object-fit:cover;border-radius:10px;background:#eef2f8;">
+            <div class="flex-grow-1 min-w-0">
+              <div class="fw-semibold small text-truncate">${esc(item.display_name)}</div>
+              <div class="text-muted" style="font-size:0.72rem;">
+                ${esc(fmtDateTime(item.created_at))}
+                ${item.quality_score != null ? ' · quality ' + Number(item.quality_score).toFixed(1) + '/100' : ''}
+              </div>
+            </div>
+            <button class="btn btn-sm btn-outline-danger" type="button"
+                    data-delete-comparison="${item.id}" title="Remove second identity"
+                    aria-label="Remove second identity">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>`).join('');
+      } catch (err) {
+        badge.className = 'badge bg-secondary';
+        badge.textContent = 'Unavailable';
+        list.innerHTML = `<div class="text-danger small">${esc(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById('comparisonUploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('comparisonUploadMsg');
+      const fileInput = document.getElementById('comparisonFile');
+      const labelInput = document.getElementById('comparisonLabel');
+      if (!fileInput.files.length) return;
+      msg.className = 'small mt-2 text-muted';
+      msg.textContent = 'Checking the face and saving...';
+      const form = new FormData();
+      form.append('file', fileInput.files[0]);
+      if (labelInput.value.trim()) form.append('label', labelInput.value.trim());
+      try {
+        const res = await api('/portal/comparison-identities/upload', { method: 'POST', body: form });
+        msg.className = 'small mt-2 text-success';
+        msg.textContent = res.message;
+        fileInput.value = '';
+        labelInput.value = '';
+        loadComparisonIdentities();
+      } catch (err) {
+        msg.className = 'small mt-2 text-danger';
+        msg.textContent = err.message;
+      }
+    });
+
+    document.getElementById('comparisonList').addEventListener('click', async (e) => {
+      const button = e.target.closest('[data-delete-comparison]');
+      if (!button) return;
+      if (!confirm('Remove this second identity from the calculations?')) return;
+      const msg = document.getElementById('comparisonUploadMsg');
+      try {
+        await api(`/portal/comparison-identities/${button.dataset.deleteComparison}`, { method: 'DELETE' });
+        msg.className = 'small mt-2 text-success';
+        msg.textContent = 'Second identity removed.';
+        loadComparisonIdentities();
       } catch (err) {
         msg.className = 'small mt-2 text-danger';
         msg.textContent = err.message;
@@ -296,6 +429,7 @@
     loadCourses();
     loadHistory();
     loadFaceStatus();
+    loadComparisonIdentities();
   </script>
 </body>
 </html>

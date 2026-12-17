@@ -67,7 +67,3 @@ def students_page(request):
 
 def attendance_page(request):
     return render(request, "attendance.html")
-
-
-def live_page(request):
-    return render(request, "live.html")

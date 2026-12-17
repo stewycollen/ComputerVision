@@ -23,8 +23,6 @@ urlpatterns = [
     path("dashboard/", pages.dashboard),
     path("students-page", pages.students_page),
     path("students-page/", pages.students_page),
-    path("live-page", pages.live_page),
-    path("live-page/", pages.live_page),
     path("attendance-page", pages.attendance_page),
     path("attendance-page/", pages.attendance_page),
     path("student-page", pages.student_page),
@@ -73,6 +71,15 @@ urlpatterns = [
     ),
     # Admin API (custom endpoints; Django admin lives at /django-admin/)
     re_path(r"^admin/students/?$", admin_api.admin_list_students),
+    re_path(
+        r"^admin/students/create/?$",
+        admin_api.admin_student_create,
+    ),
+    re_path(
+        r"^admin/students/(?P<student_code>[^/]+)/?$",
+        admin_api.admin_student_detail,
+    ),
+
     re_path(r"^admin/courses/?$", admin_api.admin_courses),
     re_path(
         r"^admin/courses/(?P<course_id>\d+)/?$",
@@ -80,6 +87,24 @@ urlpatterns = [
     ),
     re_path(r"^admin/enrollments/?$", admin_api.admin_enrollments),
     re_path(r"^admin/metrics/?$", admin_api.admin_metrics),
+    re_path(r"^admin/face-metrics/?$", admin_api.admin_face_metrics),
+    re_path(
+        r"^admin/face-metrics/(?P<student_code>[^/]+)/?$",
+        admin_api.admin_face_metrics_student,
+    ),
+    re_path(r"^admin/face-image/?$", admin_api.admin_face_image),
+    re_path(
+        r"^admin/students/(?P<student_code>[^/]+)/comparison-identities/?$",
+        admin_api.admin_student_comparison_identities,
+    ),
+    re_path(
+        r"^admin/comparison-identities/(?P<identity_id>\d+)/image/?$",
+        admin_api.admin_comparison_image,
+    ),
+    re_path(
+        r"^admin/comparison-identities/(?P<identity_id>\d+)/?$",
+        admin_api.admin_comparison_identity,
+    ),
     # Student portal API
     re_path(r"^portal/me/?$", portal.my_profile),
     re_path(r"^portal/courses/?$", portal.my_courses),
@@ -90,4 +115,20 @@ urlpatterns = [
     re_path(r"^portal/attendance/?$", portal.my_attendance),
     re_path(r"^portal/face-image/?$", portal.upload_my_face),
     re_path(r"^portal/face-status/?$", portal.my_face_status),
+    re_path(
+        r"^portal/comparison-identities/?$",
+        portal.my_comparison_identities,
+    ),
+    re_path(
+        r"^portal/comparison-identities/upload/?$",
+        portal.upload_comparison_identity,
+    ),
+    re_path(
+        r"^portal/comparison-identities/(?P<identity_id>\d+)/image/?$",
+        portal.comparison_identity_image,
+    ),
+    re_path(
+        r"^portal/comparison-identities/(?P<identity_id>\d+)/?$",
+        portal.remove_comparison_identity,
+    ),
 ]
